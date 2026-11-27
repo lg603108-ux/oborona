@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#141d21">
+<meta name="description" content="«АНОМАЛИЯ. ОБОРОНА» — отбивай волны тварей и держи оборону до конца таймера.">
+<title>АНОМАЛИЯ · ОБОРОНА</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+
+  <section class="screen active" id="home">
+    <div class="glass card home-card">
+      <p class="kicker">АНОМАЛИЯ</p>
+      <h1 class="title">ОБОРОНА</h1>
+      <p class="note">Отбивай тварей, пока не кончится время.</p>
+      <button id="play" class="primary" type="button">Играть</button>
+      <button id="howto" class="secondary" type="button">Как играть</button>
+      <p class="best">Лучший счёт: <strong id="best">0</strong></p>
+    </div>
+    <footer class="quest" id="quest-home"></footer>
+  </section>
+
+  <section class="screen" id="brief">
+    <div class="glass card">
+      <h2 class="title small">ОБОРОНА</h2>
+      <table class="hit-table">
+        <thead><tr><th>Тварь</th><th>Касание</th><th>Очки</th></tr></thead>
+        <tbody>
+          <tr><td>Сфера</td><td>1</td><td>15</td></tr>
+          <tr><td>Глаз</td><td>1</td><td>25</td></tr>
+          <tr><td>Осьминог</td><td>2</td><td>20</td></tr>
+          <tr><td>Паук</td><td>3</td><td>30</td></tr>
+          <tr><td>Материнская сфера</td><td>раскрытие</td><td>100</td></tr>
+        </tbody>
+      </table>
+      <button id="start" class="primary" type="button">Начать оборону</button>
+      <p class="note" id="loading-note"></p>
+    </div>
+  </section>
+
+  <section class="screen" id="battle">
+    <video id="street" playsinline muted loop></video>
+    <canvas id="field"></canvas>
+    <div class="hud">
+      <button id="pause" class="icon" type="button" aria-label="Пауза">Ⅱ</button>
+      <div class="hud-panel"><small>Таймер</small><strong id="clock">01:30</strong></div>
+      <div class="hud-panel hud-right"><small>Счёт</small><strong id="score">0</strong></div>
+    </div>
+    <div id="boss-tip" class="boss-tip hidden">Материнская сфера раскрывается — бей!</div>
+  </section>
+
+  <section class="screen" id="result">
+    <div class="glass card">
+      <h2 class="title small">ОБОРОНА ЗАВЕРШЕНА</h2>
+      <div class="res-line"><span>Счёт</span><strong id="res-score">0</strong></div>
+      <div class="res-line"><span>Уничтожено</span><strong id="res-kills">0</strong></div>
+      <div class="res-line"><span>Лучший счёт</span><strong id="res-best">0</strong></div>
+      <button id="again" class="primary" type="button">Ещё раз</button>
+      <button id="to-menu" class="secondary" type="button">В меню</button>
+    </div>
+    <footer class="quest" id="quest-result"></footer>
+  </section>
+
+  <div id="pause-modal" class="modal hidden">
+    <div class="glass card">
+      <h2 class="title small">Оборона на паузе</h2>
+      <button id="resume" class="primary" type="button">Продолжить →</button>
+      <button id="quit" class="secondary" type="button">Завершить оборону</button>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+</main>
+<script src="game.js"></script>
+</body>
+</html>

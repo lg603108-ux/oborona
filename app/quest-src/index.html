@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>АНОМАЛИЯ</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles-mobile08.css">
+<link rel="stylesheet" href="task03.css?v=0311b">
+<link rel="stylesheet" href="task04.css?v=0311p">
+<link rel="stylesheet" href="task05.css?v=0311t">
+<link rel="stylesheet" href="task06.css?v=0311ai">
+<link rel="stylesheet" href="task07.css?v=0349a">
+<link rel="stylesheet" href="task08.css?v=0352a">
+<link rel="stylesheet" href="task09.css?v=0352a">
+<link rel="stylesheet" href="task10.css?v=0378a">
+<link rel="stylesheet" href="quest-ui.css?v=0428b">
+<script src="vendor/qrcode.min.js?v=0311f"></script>
+<style>
+.hidden{display:none!important}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:998;background:#20383e;border:1px solid rgba(190,245,245,.35);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;max-width:90vw;text-align:center;display:none}
+#rotate{display:none;position:fixed;inset:0;z-index:999;background:#0d161a;color:#9fd8d8;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:18px}
+@media(orientation:portrait){#rotate{display:flex}}
+body[data-screen="cinema"] #movie-title{top:78px}
+/* Белая подпись поверх пролога, вступления и инструкции не нужна: видео смотрим без текста. */
+#movie-title{display:none!important}
+/* Бой: компактные плашки, центр свободен под QR */
+.battle-hud{top:max(10px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));gap:8px}
+.battle-hud .hud-panel{flex:0 1 auto;min-width:0;padding:6px 12px;border-radius:10px}
+.battle-hud .hud-panel small{font-size:15px;line-height:1.15}
+.battle-hud .hud-panel strong{font-size:24px;line-height:1.15;margin-top:2px}
+.battle-hud .hud-panel:nth-child(3){margin-left:0}
+@media(max-width:740px){.battle-hud .hud-panel{padding:5px 10px}.battle-hud .hud-panel small{font-size:12px}.battle-hud .hud-panel strong{font-size:20px}}
+@media(max-height:550px){.battle-hud .hud-panel small{font-size:12px}.battle-hud .hud-panel strong{font-size:20px}}
+#home .home-card{display:grid;grid-template-columns:1fr 1fr;gap:16px 26px;align-items:center;padding:18px 22px;max-width:860px}
+#home h1{margin:2px 0;font-size:34px;line-height:1.05}
+#home .home-left .eyebrow{margin:0}
+#home .home-right label{display:block;font-size:14px;margin-bottom:6px}
+#home .home-right input{width:100%;height:44px;font-size:16px;margin-bottom:8px;padding:0 12px}
+#home .entry-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+
+
+@media(max-width:520px){#home .entry-row{grid-template-columns:1fr 1fr}}
+#home .home-right .primary{width:100%}
+@media(max-height:500px){#home h1{font-size:26px}#home .home-card{padding:12px 16px;gap:12px}}
+/* Правильные ответы заданий 4–6: фон-референс, белая подпись, бирюзовый ответ прописными */
+#t4 .t4-screen.t4-result,#t5 .t5-result,#t6 .t6-result{background:#000 url('assets/bg_answer.jpg') center/cover no-repeat!important}
+#t4 .t4-res-title,#t5 .t5-res-title,#t6 .t6-res-title{color:#fff!important;text-transform:none!important;font-weight:600!important;letter-spacing:.02em!important;font-size:clamp(16px,2.3vw,28px)!important}
+#t4 .t4-res-names,#t5 .t5-res-phrase,#t6 .t6-res-word{color:#25e9e9!important;text-transform:uppercase!important;font-weight:800!important;letter-spacing:.06em!important;font-size:clamp(26px,4.6vw,62px)!important;text-shadow:0 0 24px rgba(37,233,233,.55);line-height:1.1!important;margin:0!important}
+#t6 .t6-res-word{letter-spacing:.14em!important}
+#t4 .t4-res-charge{display:inline-block;margin:18px 0 0!important;padding:8px 22px;border-radius:10px;background:linear-gradient(110deg,#25c8bd,#30e5dc)!important;color:#fff!important;font-weight:700!important;font-size:clamp(15px,1.9vw,22px)!important;letter-spacing:.06em!important;text-transform:uppercase;box-shadow:0 0 20px rgba(37,233,233,.4)}
+/* Задание 4: капсула в центре, рядом столбиком заряд */
+#t4 .t4-done-main{display:flex;align-items:center;justify-content:center;gap:clamp(12px,2vw,28px);width:100%}
+#t4 .t4-done .t4-capsule{margin:0!important;width:min(46vw,190px)}
+#t4 .t4-done .t4-charge{position:static!important;left:auto!important;top:auto!important;transform:none!important;display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin:0!important;text-align:left}
+#t4 .t4-done .t4-charge span{font-size:clamp(12px,1.6vw,18px);letter-spacing:.16em;color:#9fd8d8;font-weight:700}
+#t4 .t4-done .t4-charge strong{font-size:clamp(24px,3.4vw,44px);letter-spacing:.04em;color:#30e5dc;font-weight:800;line-height:1}
+/* Задание 3: при ошибке подсказки на всех кнопках судьи */
+#t3 .t3-emotions.t3-reveal small{display:block;color:#9fd8d8;margin-top:4px;font-size:13px}
+/* Видео на весь экран: без чёрных полос по краям */
+#movie,#t2 .t2-video,#t3 .t3-video,#t4 .t4-video,#t5 .t5-video,#t6 .t6-video,
+#t7-intro-video,#t8 .t8-video,#t8 .t8-replayvid,#t9 .t9-video,#t10 .t10-video{object-fit:cover!important}
+/* Итог обороны: весь текст по центру */
+#result .res-line{justify-content:center!important;gap:12px;text-align:center}
+/* Задание 3: роли на весь экран */
+#t3 #t3-actor:not(:empty),#t3 #t3-judge:not(:empty){position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:22px;box-sizing:border-box;background:#000 url('assets/bg_answer.jpg') center/cover no-repeat!important}
+/* Химеры: заряд чёрным по бирюзовой плашке */
+#t4 .t4-res-charge{color:#00110f!important}
+/* Стабилизатор: надпись крупнее */
+#t9 .t9-donebig{font-size:clamp(26px,5vh,44px)!important}
+/* Фон-референс на экранах с малым количеством текста */
+#result,#t2 .t2-start,#t3 .t3-wait,#t3 .t3-done,#t3 #t3-actor,#t3 #t3-judge,
+#t4 .t4-wait,#t4 .t4-screen.t4-result,#t4 .t4-done,
+#t5 .t5-wait,#t5 .t5-done,#t5 .t5-result,
+#t6 .t6-wait,#t6 .t6-done,#t6 .t6-result,
+#t8 .t8-wait,#t8 .t8-ready,#t8 .t8-done,#t8 .t8-code,
+#t9 .t9-screen.t9-wait,#t9 .t9-done,
+#t10 .t10-screen.t10-wait,#t10 .t10-screen.t10-done
+{background:#000 url('assets/bg_answer.jpg') center/cover no-repeat!important}
+/* Экран завершения обороны: только итог и кнопка продолжения */
+#result .res-final{max-width:520px;text-align:center;padding:26px 24px}
+#result .res-title{margin:0 0 6px;font-size:clamp(22px,3.2vw,40px);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#fff}
+#result .res-name{margin:0 0 16px;font-size:16px;letter-spacing:.18em;text-transform:uppercase;color:#30e5dc}
+#result .res-line{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px 2px;border-top:1px solid rgba(190,245,245,.28);font-size:17px}
+#result .res-line span{color:#9fd8d8;text-transform:uppercase;letter-spacing:.12em;font-size:13px}
+#result .res-line strong{color:#30e5dc;font-size:20px}
+#result .res-actions{margin-top:16px;justify-content:center}
+#result .res-go{min-height:52px;padding:0 28px;font-size:18px}
+/* Оборона: экран перед боем — крупное имя и таблица тварей */
+#brief .brief-title{font-size:clamp(30px,7.5vh,66px);font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#fff;text-align:center;margin:0 0 12px;line-height:1}
+#brief .hit-table{width:100%;border-collapse:collapse;margin:0 0 16px;font-size:clamp(15px,2.6vh,21px)}
+#brief .hit-table th{font-size:clamp(11px,1.7vh,15px);letter-spacing:.14em;text-transform:uppercase;color:#9fd8d8;font-weight:600;padding:7px 8px;border-bottom:1px solid rgba(190,245,245,.3);text-align:left}
+#brief .hit-table td{padding:8px;border-bottom:1px solid rgba(190,245,245,.14);color:#eafcfa;text-align:left}
+#brief .hit-table th+th,#brief .hit-table td+td{text-align:center;width:27%}
+#brief .hit-table td+td{color:#30e5dc;font-weight:700}
+/* Итог обороны: карточка по центру экрана, а не сверху */
+#result{justify-content:center!important;align-items:center!important}
+#result>.result-card{margin:auto!important}
+/* Вступления заданий 2–6 — один вид: крупное название прописными и одна кнопка */
+#t2 .t2-start h1,#t3 .t3-wait h1,#t4 .t4-wait h1,#t5 .t5-wait h1,#t6 .t6-wait h1,#t8 .t8-wait h1{font-size:clamp(26px,3.6vw,52px)!important;line-height:1.05!important;font-weight:700!important;letter-spacing:.05em!important;text-transform:uppercase!important;color:#30e5dc!important;margin:0 0 18px!important;text-align:center;text-shadow:0 0 18px rgba(48,229,220,.45)}
+#t2 .t2-start #t2-start-btn,#t3 .t3-wait #t3-start,#t4 .t4-wait #t4-start,#t5 .t5-wait #t5-start,#t6 .t6-wait #t6-start,#t8 .t8-wait #t8-start{min-height:54px!important;padding:0 30px!important;font-size:19px!important;font-weight:700!important;color:#001413!important;background:linear-gradient(110deg,#25c8bd,#30e5dc)!important;border:0!important;border-radius:12px!important;box-shadow:0 0 18px rgba(48,229,220,.35)!important}
+#t2 .t2-start,#t3 .t3-wait,#t4 .t4-wait,#t5 .t5-wait,#t6 .t6-wait,#t8 .t8-wait{padding:24px;align-items:center;justify-content:center;text-align:center}
+#t2 .t2-start p,#t3 .t3-wait p,#t4 .t4-wait p,#t5 .t5-wait p,#t6 .t6-wait p{margin:0 0 14px;font-size:15px;color:#9fd8d8;max-width:620px;text-align:center}
+/* Завершающие экраны: одинаковый заголовок прописными */
+#t3 .t3-done h1,#t5 .t5-done h1,#t6 .t6-done h1{font-size:clamp(24px,3.2vw,44px)!important;text-transform:uppercase;letter-spacing:.05em;color:#30e5dc;margin:0 0 14px}
+/* Задание 3: крупная роль актёра, побочная подпись, подсказки судьи только при ошибке */
+#t3 .t3-side{position:absolute;left:16px;top:12px;margin:0;font-size:12px;letter-spacing:.14em;color:#9fd8d8;text-transform:uppercase;z-index:5}
+#t3 .t3-big{font-size:clamp(30px,5vw,64px)!important;letter-spacing:.06em;color:#30e5dc;margin:0 0 10px;text-transform:uppercase;line-height:1.05}
+#t3 .t3-emotion-name{font-size:clamp(22px,3.2vw,38px);color:#fff;margin:0 0 6px;text-transform:uppercase;letter-spacing:.04em}
+#t3 .t3-instruction{margin:0;font-size:16px;color:#9fd8d8;max-width:560px;text-align:center}
+#t3 .t3-emotion small{display:none}
+#t3 .t3-emotion.t3-wrong small{display:block;color:#ffb4b4;margin-top:4px;font-size:13px}
+/* Задание 4: капсула в центре, «ЗАРЯД 100%» слева, кнопка под капсулой */
+#t4 .t4-done-body{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;width:100%;height:100%}
+#t4 .t4-charge{position:absolute;left:6%;top:50%;transform:translateY(-50%);font-size:clamp(14px,2vw,22px);font-weight:700;letter-spacing:.1em;color:#30e5dc;text-transform:uppercase;white-space:nowrap}
+#t4 .t4-done .t4-capsule{margin:0 auto}
+#t4 .t4-done #t4-next{max-width:360px;width:100%}
+/* Экран входа по референсу: чёрный фон, надпись, логотип, поле и кнопка по центру */
+#qr-widget-img{overflow:hidden}
+#qr-widget-img canvas,#qr-widget-img img{width:100%!important;height:100%!important;display:block}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+#app .screen{inset:0}
+#home{background:#000 url('assets/bg_answer.jpg') center/cover no-repeat;align-items:center;justify-content:center;padding:0}
+#home .home-card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2.6vh,26px);width:min(900px,86vw);padding:0;background:none;border:0;box-shadow:none;backdrop-filter:none}
+#home .home-kicker{margin:0;font-family:QuestSans;font-weight:700;font-size:clamp(15px,2.4vw,27px);letter-spacing:.02em;color:#25e9e9;text-transform:uppercase;text-align:center;line-height:1;transform:skewX(-7deg);text-shadow:0 0 22px rgba(37,233,233,.6),0 0 48px rgba(37,233,233,.35)}
+#home .home-logo{display:block;width:min(820px,80vw);max-height:46vh;height:auto;object-fit:contain;pointer-events:none;mix-blend-mode:screen}
+#home form#entry{display:flex;flex-direction:column;align-items:center;gap:clamp(10px,2vh,22px);width:min(470px,44vw);margin:0}
+#home .home-go{width:min(470px,44vw);aspect-ratio:1002/230;height:auto;margin:-8px 0 -12px;min-height:0;padding:0;border:0;border-radius:0;background:transparent url('assets/btn_continue_3d.png') center/100% 100% no-repeat;box-shadow:none;mix-blend-mode:screen}
+#home .home-go:active{transform:none;filter:brightness(.86)}
+@media(max-height:520px){#home .home-logo{max-height:38vh}#home .home-card{gap:6px}}
+/* Лобби: код, QR и кнопка старта — одной строкой */
+#lobby .roomcode{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:10px}
+#lobby .roomcode-main{display:flex;align-items:center;gap:10px;min-width:0}
+#lobby .roomcode-main span{font-size:13px;color:#9fd8d8;white-space:nowrap}
+#lobby .roomcode-main strong{font-size:22px;letter-spacing:1px;line-height:1}
+#lobby .roomcode-main button{min-height:36px;padding:6px 10px;font-size:12px;white-space:nowrap}
+#lobby .roomqr{flex:0 0 auto;line-height:0}
+#lobby .roomqr img,#lobby .roomqr canvas{width:64px;height:64px;display:block;border-radius:6px;background:#fff}
+#lobby .roomcode .lobby-start{flex:0 0 auto;min-height:44px;padding:8px 14px;font-size:14px;white-space:nowrap}
+@media(max-width:430px){#lobby .roomcode-main span{display:none}#lobby .roomcode-main strong{font-size:18px}#lobby .roomqr img,#lobby .roomqr canvas{width:52px;height:52px}#lobby .roomcode .lobby-start{padding:8px 10px;font-size:13px}}
+#task02-mount{position:fixed;inset:0;z-index:300;display:none;background:#000}
+#task02-mount.active{display:block}
+#t2 .t2-sound{display:none!important}
+#t2{position:fixed;inset:0;background:#000;overflow:hidden;font-family:QuestSans,Arial,sans-serif;color:#fff}
+#t2 .t2-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1;background:#000}
+#t2 .t2-rotate{display:none;position:absolute;inset:0;z-index:60;background:#0d161a;align-items:center;justify-content:center;text-align:center;padding:24px;font-size:16px;line-height:1.4;color:#9fd8d8}
+@media(orientation:portrait){#t2 .t2-rotate{display:flex}}
+#t2 .t2-start{position:absolute;inset:0;z-index:40;background:radial-gradient(1200px 600px at 70% 20%,#1b3a3f,#0d161a 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;text-align:center}
+#t2 .t2-start[hidden]{display:none}
+#t2 .t2-start h1{font-size:26px;margin:0}
+#t2 .t2-start p{font-size:15px;color:#9fd8d8;margin:0;max-width:560px;line-height:1.4}
+#t2 .t2-start button{min-height:52px;padding:12px 26px;font-size:17px;font-weight:700;border:0;border-radius:12px;background:linear-gradient(110deg,#25c8bd,#30e5dc);color:#000;cursor:pointer}
+#t2 .t2-panel{position:absolute;top:0;bottom:0;width:118px;background:#000;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:10px;z-index:10}
+#t2 .t2-panel.left{left:env(safe-area-inset-left,0px)}#t2 .t2-panel.right{right:env(safe-area-inset-right,0px)}
+#t2 .t2-panel[hidden]{display:none}
+#t2 .t2-row{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:10px 8px;min-height:44px;border:1px solid #333;border-radius:8px;cursor:pointer;user-select:none;background:#000}
+#t2 .t2-row:active{border-color:#30e5dc}
+#t2 .t2-row .shape{width:30px;height:30px;flex:0 0 30px;display:flex;align-items:center;justify-content:center}
+#t2 .t2-row .shape svg{width:100%;height:100%;display:block}
+#t2 .t2-row .digit{font-size:24px;color:#30e5dc;font-weight:700}
+#t2 .t2-bottom{position:absolute;left:50%;transform:translateX(-50%);bottom:max(10px,env(safe-area-inset-bottom));z-index:12;display:flex;flex-direction:column;align-items:center;gap:8px;background:rgba(0,0,0,.82);border:1px solid rgba(190,245,245,.35);border-radius:14px;padding:10px 14px;max-width:min(94vw,640px)}
+#t2 .t2-bottom[hidden]{display:none}
+#t2 .t2-bottom.compact{background:transparent;border:0;padding:4px 8px;gap:4px}
+#t2 .t2-bottom.compact .t2-cell{width:34px;height:34px;font-size:16px;border-width:2px;border-radius:8px;background:#14292f}
+#t2 .t2-hint{font-size:14px;line-height:1.35;text-align:center;min-height:18px;max-width:560px}
+#t2 .t2-hint.err{color:#ff8a80}#t2 .t2-hint.ok{color:#30e5dc}
+#t2 .t2-cells{display:flex;gap:8px}
+#t2 .t2-cells.shake{animation:t2shake .45s}
+@keyframes t2shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}
+#t2 .t2-cell{width:48px;height:48px;border:2px solid #30e5dc;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700;background:#14292f;cursor:pointer;user-select:none}
+#t2 .t2-cell.hl{background:#30e5dc;color:#000;border-color:#fff}
+#t2 .t2-cell:empty::before{content:'·';color:#4a6a6a}
+#t2 .t2-buttons{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+#t2 .t2-buttons[hidden]{display:none}
+#t2 .t2-btn{min-height:44px;padding:9px 14px;font-size:14px;font-weight:700;border:0;border-radius:10px;background:#20383e;color:#fff;cursor:pointer}
+#t2 .t2-btn.primary{background:linear-gradient(110deg,#25c8bd,#30e5dc);color:#000}
+#t2 .t2-btn:disabled{opacity:.45;cursor:wait}
+#t2 .t2-btn.t2-big{min-height:52px;padding:12px 26px;font-size:17px}
+#t2 .t2-status{position:absolute;top:60px;left:50%;transform:translateX(-50%);z-index:12;font-size:13px;color:#9fd8d8;background:rgba(0,0,0,.6);padding:6px 12px;border-radius:10px;max-width:80vw;text-align:center}
+#t2 .t2-nextwrap{position:absolute;inset:0;z-index:35;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(0,0,0,.45)}
+#t2 .t2-nextwrap[hidden]{display:none}
+#t2 .t2-mediareq{position:absolute;inset:0;z-index:36;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(0,0,0,.55);padding:20px;text-align:center}
+#t2 .t2-mediareq[hidden]{display:none}
+#t2 .t2-build{position:absolute;bottom:6px;left:10px;font-size:11px;color:#5f8f8f;margin:0;z-index:41}
+#t2 .t2-captainnote{font-size:clamp(16px,2.4vh,22px);color:#30e5dc;font-weight:700;margin:0;text-align:center;max-width:90vw;letter-spacing:.02em}
+#t2 .t2-nextnote{font-size:14px;color:#9fd8d8;margin:0;text-align:center;max-width:80vw}
+@media(max-width:740px){#t2 .t2-panel{width:92px;padding:6px;gap:6px}#t2 .t2-row{padding:8px 6px}#t2 .t2-row .shape{width:26px;height:26px;flex:0 0 26px}#t2 .t2-row .digit{font-size:20px}#t2 .t2-cell{width:40px;height:40px;font-size:20px}#t2 .t2-bottom.compact .t2-cell{width:30px;height:30px;font-size:14px}#t2 .t2-bottom{padding:8px 10px}#t2 .t2-hint{font-size:13px}}
+</style>
+</head>
+<body data-build="0428a">
+<div id="app">
+
+
+<section class="screen" id="home">
+<div class="home-card">
+<p class="home-kicker">КОМАНДНАЯ ИГРА</p>
+<img class="home-logo" src="assets/logo_anomalia_wide.png" alt="АНОМАЛИЯ">
+<form id="entry">
+<div class="entry-row">
+<label class="sr-only" for="name">Как вас зовут?</label>
+<input id="name" autocomplete="name" enterkeyhint="next" aria-label="Введите имя" placeholder="Введите имя">
+<label class="sr-only" for="access-code">Код доступа</label>
+<input id="access-code" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" aria-label="Код доступа" placeholder="Код доступа">
+</div>
+<button class="home-go" type="submit" aria-label="Продолжить"></button>
+</form>
+</div>
+</section>
+
+<section class="screen" id="lobby">
+<div class="glass lobby-card">
+<h2>Команда на связи</h2>
+<p class="note">Ожидание игроков…</p>
+<div class="player"><span class="avatar">◇</span><span>Капитан<small>Готов</small></span><span class="ready">✓</span></div>
+<div class="lobby-buttons">
+<button id="start" class="primary" type="button">Начать квест →</button>
+</div>
+</div>
+</section>
+
+<section class="screen" id="cinema">
+<video id="movie" playsinline></video>
+<h2 id="movie-title" style="position:absolute;top:14px;left:50%;transform:translateX(-50%);z-index:6;color:#fff;font-size:18px;margin:0;text-align:center;max-width:90vw"></h2>
+<div class="cinema-controls">
+<button id="movie-retry" class="secondary hidden" type="button">Запустить видео</button>
+<button id="movie-next" class="primary hidden" type="button">Продолжить →</button>
+</div>
+</section>
+
+<section class="screen" id="brief">
+<div class="glass brief-card">
+<div class="brief-title">ОБОРОНА</div>
+<table class="hit-table">
+<thead><tr><th>Тварь</th><th>Касание</th><th>Очки</th></tr></thead>
+<tbody>
+<tr><td>Сфера</td><td>1</td><td>15</td></tr>
+<tr><td>Глаз</td><td>1</td><td>25</td></tr>
+<tr><td>Осьминог</td><td>2</td><td>20</td></tr>
+<tr><td>Паук</td><td>3</td><td>30</td></tr>
+<tr><td>Материнская сфера</td><td>раскрытие</td><td>100</td></tr>
+</tbody>
+</table>
+<button id="battle-start" class="primary" type="button">Начать оборону</button>
+<p class="note" id="loading-note"></p>
+</div>
+</section>
+
+<section class="screen" id="battle">
+<video id="street" playsinline loop muted></video>
+<canvas id="field"></canvas>
+<div id="monsters"></div>
+<div class="battle-hud">
+<div class="hud-panel"><small>Таймер</small><strong id="clock">05:00</strong></div>
+<div class="hud-panel" style="margin-left:auto"><small>Общий счёт</small><strong id="team-score">0</strong></div>
+<div class="hud-panel"><small>Счёт игрока</small><strong id="score">0</strong></div>
+<button id="battle-pause" class="icon" type="button" style="display:none!important">Ⅱ</button>
+</div>
+<div id="boss-tip" class="boss-tip hidden" style="display:none!important">Материнская сфера раскрывается — бейте!</div>
+</section>
+
+<section class="screen" id="result">
+<div class="glass result-card res-final">
+<h2 class="res-title">ОБОРОНА ЗАВЕРШЕНА</h2>
+<p class="res-name" id="result-name">Игрок</p>
+<div class="res-line"><span>Общий счёт</span><strong id="result-team">0</strong></div>
+<div class="res-line"><span>Счёт игрока</span><strong id="result-score">0</strong></div>
+<div class="res-line"><span>Уничтожено игроком</span><strong id="result-kills">0</strong></div>
+<div class="hidden"><span id="result-stuns">0</span></div>
+<div class="row res-actions" id="res-actions"></div>
+</div>
+</section>
+
+<div id="pause-modal" class="modal hidden">
+<div class="glass">
+<h2>Оборона на паузе</h2>
+<p class="note">Таймер остановлен. Продолжите, когда будете готовы.</p>
+<button id="resume" class="primary" type="button">Продолжить →</button>
+<button id="quit" class="secondary" type="button">Завершить оборону</button>
+</div>
+</div>
+
+<div id="rotate"><div><h2 style="margin:0 0 8px">Поверните телефон</h2><p style="margin:0">Квест проходит в горизонтальном режиме</p></div></div>
+<div id="toast"></div>
+
+<!-- QR + код комнаты: справа сверху на всех экранах, КРОМЕ Обороны (battle) и задания 2 — там экран занят игрой и виджет перекрывал кнопки. В задании 3 — в правом углу, чтобы не перекрывать Лума по центру. -->
+<div id="qr-widget" style="position:fixed;top:6px;right:6px;z-index:650;display:none;flex-direction:column;align-items:center;gap:2px;background:rgba(15,32,37,.88);border:1px solid rgba(190,245,245,.35);border-radius:12px;padding:4px 8px;cursor:pointer">
+<div id="qr-widget-img" style="width:44px;height:44px;background:#fff;border-radius:4px"></div>
+<span id="qr-widget-code" style="font-size:12px;color:#30e5dc;font-weight:700;letter-spacing:1px">----</span>
+</div>
+<!-- Большой QR по нажатию -->
+<div id="qr-popup" style="position:fixed;inset:0;z-index:700;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.72);cursor:pointer">
+<div style="background:#14282c;border:1px solid rgba(190,245,245,.35);border-radius:16px;padding:20px;display:flex;flex-direction:column;align-items:center;gap:10px">
+<div id="qr-popup-img" style="width:220px;height:220px;background:#fff;border-radius:8px;padding:6px"></div>
+<div id="qr-popup-code" style="font-size:26px;color:#30e5dc;font-weight:800;letter-spacing:2px">----</div>
+<p style="margin:0;font-size:14px;color:#9fd8d8">Сканируйте камерой или введите код</p>
+</div>
+</div>
+
+<div id="task02-mount"></div>
+<div id="task03-mount"></div>
+<div id="task04-mount"></div>
+<div id="task05-mount"></div>
+<div id="task06-mount"></div>
+<div id="task07-mount"></div>
+<div id="task08-mount"></div>
+<div id="task09-mount"></div>
+<div id="task10-mount"></div>
+
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="net.js?v=0390a"></script>
+<script src="task02.js?v=0428a"></script>
+<script src="task03.js?v=0428a"></script>
+<script src="task04.js?v=0428a"></script>
+<script src="task05.js?v=0428a"></script>
+<script src="task06.js?v=0428a"></script>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/GLTFLoader.js"></script>
+<script src="task07.js?v=0428a"></script>
+<script src="task08.js?v=0428a"></script>
+<script src="task09.js?v=0428a"></script>
+<!-- Фото с химерой: отдельная страница поверх квеста, состояние комнаты не теряется -->
+<div id="photo-overlay" style="position:fixed;inset:0;z-index:900;display:none;background:#0a1418">
+<iframe id="photo-frame" title="Фото с химерой" allow="camera; microphone" style="width:100%;height:100%;border:0;display:block"></iframe>
+</div>
+<script>
+window.addEventListener('message',function(e){
+  if(e.data&&e.data.type==='photo-close'){
+    var ov=document.getElementById('photo-overlay');
+    var fr=document.getElementById('photo-frame');
+    if(ov)ov.style.display='none';
+    if(fr)fr.src='about:blank';
+  }
+});
+</script>
+<script src="task10.js?v=0428a"></script>
+<script src="app.js?v=0428a"></script>
+<script>
+// МОСТ: кнопка «Продолжить квест» у капитана и монтаж заданий 2 и 3.
+(function(){
+var mounted=false,mounted03=false,mounted04=false,mounted05=false,mounted06=false,mounted07=false,mounted08=false,mounted09=false,mounted10=false;
+function ready(){return !!(window.NET&&window.NET.inRoom);}
+function cap(){try{return NET.inRoom()&&NET.isCaptain();}catch(e){return false;}}
+function toastMsg(s){var t=document.getElementById('toast');if(!t)return;t.textContent=s;t.style.display='block';clearTimeout(window.__bt);window.__bt=setTimeout(function(){t.style.display='none';},6000);}
+function tryMount(){
+if(!ready())return;
+var r=NET.room;if(!r||!r.state)return;
+if(r.state.phase==='task02'&&!mounted){
+var el=document.getElementById('task02-mount');
+if(!el){toastMsg('Контейнер задания 2 не найден');return;}
+if(!window.Task02){toastMsg('Модуль задания 2 не загружен (task02.js)');return;}
+mounted=true;el.classList.add('active');document.body.dataset.screen='task02';
+try{Task02.mount(el);toastMsg('Задание 2 запущено');}catch(e){toastMsg('Ошибка монтажа задания 2: '+(e&&e.message||e));}
+}
+if(r.state.phase!=='task02'&&mounted){
+mounted=false;
+var el=document.getElementById('task02-mount');if(el)el.classList.remove('active');
+if(window.Task02){try{Task02.unmount();}catch(e){}}
+}
+if(r.state.phase==='task03'&&!mounted03){
+var el3=document.getElementById('task03-mount');
+if(!el3){toastMsg('Контейнер задания 3 не найден');return;}
+if(!window.Task03){toastMsg('Модуль задания 3 не загружен (task03.js)');return;}
+mounted03=true;el3.classList.add('active');document.body.dataset.screen='task03';
+try{Task03.mount(el3);toastMsg('Задание 3 запущено');}catch(e){mounted03=false;el3.classList.remove('active');toastMsg('Ошибка монтажа задания 3: '+(e&&e.message||e));}
+}
+if(r.state.phase!=='task03'&&mounted03){
+mounted03=false;
+var el3=document.getElementById('task03-mount');if(el3)el3.classList.remove('active');
+if(window.Task03){try{Task03.unmount();}catch(e){}}
+}
+if(r.state.phase==='task04'&&!mounted04){
+var el4=document.getElementById('task04-mount');
+if(!el4){toastMsg('Контейнер задания 4 не найден');return;}
+if(!window.Task04){toastMsg('Модуль задания 4 не загружен (task04.js)');return;}
+mounted04=true;el4.classList.add('active');document.body.dataset.screen='task04';
+try{Task04.mount(el4);toastMsg('Задание 4 запущено');}catch(e){mounted04=false;el4.classList.remove('active');toastMsg('Ошибка монтажа задания 4: '+(e&&e.message||e));}
+}
+if(r.state.phase!=='task04'&&mounted04){
+mounted04=false;
+var el4b=document.getElementById('task04-mount');if(el4b)el4b.classList.remove('active');
+if(window.Task04){try{Task04.unmount();}catch(e){}}
+}
+if(r.state.phase==='task05'&&!mounted05){
+var el5=document.getElementById('task05-mount');
+if(!el5){toastMsg('Контейнер задания 5 не найден');return;}
+if(!window.Task05){toastMsg('Модуль задания 5 не загружен (task05.js)');return;}
+mounted05=true;el5.classList.add('active');document.body.dataset.screen='task05';
+try{Task05.mount(el5);toastMsg('Задание 5 запущено');}catch(e){mounted05=false;el5.classList.remove('active');toastMsg('Ошибка монтажа задания 5: '+(e&&e.message||e));}
+}
+if(r.state.phase!=='task05'&&mounted05){
+mounted05=false;
+var el5b=document.getElementById('task05-mount');if(el5b)el5b.classList.remove('active');
+if(window.Task05){try{Task05.unmount();}catch(e){}}
+}
+if(r.state.phase==='task06'&&!mounted06){
+var el6=document.getElementById('task06-mount');
+if(!el6){toastMsg('Контейнер задания 6 не найден');return;}
+if(!window.Task06){toastMsg('Модуль задания 6 не загружен (task06.js)');return;}
+mounted06=true;el6.classList.add('active');document.body.dataset.screen='task06';
+try{Task06.mount(el6);toastMsg('Задание 6 запущено');}catch(e){mounted06=false;el6.classList.remove('active');toastMsg('Ошибка монтажа задания 6: '+(e&&e.message||e));}
+}
+if(r.state.phase!=='task06'&&mounted06){
+mounted06=false;
+var el6b=document.getElementById('task06-mount');if(el6b)el6b.classList.remove('active');
+if(window.Task06){try{Task06.unmount();}catch(e){}}
+}
+// ——— задание 7: экран Бегуна и экраны наблюдателей ———
+// Бегуны идут по очереди автоматически: первый — капитан (самый ранний по входу), далее по кругу.
+// Капитан никого не выбирает; роль капитана с ролью бегуна не связана.
+function t7node(){try{return (NET.room&&NET.room.tasks&&NET.room.tasks.task07)||{};}catch(e){return {};}}
+function t7online(){var r=NET.room;if(!r)return[];return Object.keys(r.players||{}).map(function(u){return [u,r.players[u]];})
+  .filter(function(e){return e[1]&&e[1].connected!==false;})
+  .sort(function(a,b){return (a[1].joinedAt||0)-(b[1].joinedAt||0);});}
+function t7allUids(){var r=NET.room;if(!r)return[];return Object.keys(r.players||{}).map(function(u){return [u,r.players[u]];})
+  .sort(function(a,b){return (a[1].joinedAt||0)-(b[1].joinedAt||0);});}
+// Участник, который уже передал роль на этом участке (вышел из игры), второй раз не бежит:
+// на круг больше не влияет (решение автора 24.11) — отметка остаётся только для сведения.
+function t7handKey(u,rnd){return 't7hand:'+((NET.room&&NET.room.code)||'')+':'+rnd+':'+u;}
+function t7handed(u,rnd){try{return localStorage.getItem(t7handKey(u,rnd))==='1';}catch(e){return false;}}
+function t7markHanded(u,rnd){try{localStorage.setItem(t7handKey(u,rnd),'1');}catch(e){}}
+function t7clearHanded(){try{var p='t7hand:'+((NET.room&&NET.room.code)||'')+':';
+  for(var i=localStorage.length-1;i>=0;i--){var k=localStorage.key(i);if(k&&k.indexOf(p)===0)localStorage.removeItem(k);}}catch(e){}}
+// панель пропусков живёт в отдельной области видимости и берёт функцию отсюда через window
+try{window.__t7clearHanded=t7clearHanded;}catch(e){}
+// Бегун — строго по кругу от номера участка по всем игрокам комнаты (1-й, 2-й, 3-й, снова).
+// Фильтр «уже передал роль» на круг не влияет: раньше из-за него после выхода игрока
+// круг сбивался и один и тот же участок бежали не по очереди.
+// Выпавший посреди участка бегун: участок доигрывает следующий по кругу из тех, кто на связи.
+function t7runnerUid(){
+  var all=t7allUids();if(!all.length)return null;
+  var rnd=Math.max(0,+(t7node().round||0)),n=all.length,start=rnd%n;
+  for(var i=0;i<n;i++){var e=all[(start+i)%n];if(e[1]&&e[1].connected!==false)return e[0];}
+  return all[start][0];}
+// участок по номеру хода: чётные — А, нечётные — Б, десятый — В (вход в лабораторию)
+function t7segKey(){var n=+(t7node().round||0);return n>=9?'C':(n%2?'B':'A');}
+function t7runnerName(){var u=t7runnerUid();var r=NET.room;var p=(u&&r&&r.players)?r.players[u]:null;
+  return (p&&p.name)||'капитан';}
+// роль наблюдателя по порядку входа среди тех, кто не бежит: первый — опасности, второй — кристаллы
+function t7role(){var list=t7online().filter(function(e){return e[0]!==t7runnerUid();});
+  var me=-1;for(var i=0;i<list.length;i++)if(list[i][0]===NET.uid)me=i;
+  if(me<0)return 'all';if(list.length<=1)return 'all';
+  return me===0?'hazard':'crystal';}
+// Локальная стадия задания 7: «завершено» вместе с итогом забега означает «смена бегуна»,
+// отдельного значения стадии для этого в схеме базы нет.
+function t7stageLocal(){
+  var n=t7node(), st=n.stage||'intro';
+  if(st==='done' && n.result && n.result.at){
+    // На десятом участке старый итог (от предыдущего забега) означает экран смены бегуна,
+    // а НОВЫЙ итог — финал у двери лаборатории. Иначе финальный кадр появлялся сразу,
+    // и забег на десятом участке было нечем начать.
+    if((+n.round||0)>=9)
+      return (window.__t7resSeed && String(n.result.at)!==String(window.__t7resSeed))?'done':'change';
+    return 'change';
+  }
+  return st;
+}
+function t7ref(){return firebase.database().ref('rooms/'+NET.room.code+'/tasks/task07');}
+// Сдвиг участка по кругу. Отметка «этот забег уже учтён» хранится в комнате (roundAt),
+// а не только в памяти телефона: перезагрузка страницы больше не считает один забег дважды.
+// После записи номер читается обратно; при расхождении — до трёх повторов,
+// сбой показывается надписью на экране капитана.
+function t7bumpRound(next,keyTry,n){
+  var rr=t7ref();
+  rr.update({round:next,roundAt:keyTry}).then(function(){
+    return rr.child('round').once('value');
+  }).then(function(s){
+    if(+(s.val()||0)===next) return;
+    if(n<3) setTimeout(function(){t7bumpRound(next,keyTry,n+1);},600);
+    else noteT7db('номер участка',new Error('номер не сохранился'));
+  }).catch(function(e){
+    if(n<3) setTimeout(function(){t7bumpRound(next,keyTry,n+1);},600);
+    else noteT7db('номер участка',e);
+  });
+}
+function setStage07(s){try{t7ref().child('stage').set(s);}catch(e){}}
+function publishHint07(h){try{t7ref().child('hint').update({text:String(h.text||''),kind:String(h.kind||'hazard'),at:Date.now()});}catch(e){}}
+function publishProgress07(p){try{t7ref().child('progress').set(Math.max(0,Math.min(100,Math.round(p||0))));}catch(e){}}
+if(r.state.phase==='task07'){
+// Бегун вылетел из игры: роль уже ушла другому на ЭТОМ ЖЕ участке — помечаем на устройстве,
+// чтобы вернувшийся игрок не отбирал роль у того, кто её принял.
+var rndNow07=+(t7node().round||0);
+var wasR07=window.__t7wasRunner;
+if(wasR07&&wasR07.uid===NET.uid&&wasR07.round===rndNow07&&t7runnerUid()!==NET.uid) t7markHanded(NET.uid,rndNow07);
+if(t7runnerUid()===NET.uid) window.__t7wasRunner={uid:NET.uid,round:rndNow07};
+// Смена бегуна: забег закончен (есть итог) — очередь двигает устройство капитана
+// (по правилам базы номер бегуна пишет только капитан). Опорный признак — время итога,
+// а не отдельное значение стадии: его схема задания не предусматривает.
+var n07=t7node();
+if(cap() && n07.result && n07.result.at && (+n07.round||0)<9){
+  var bumpKey=String(n07.result.at||0);
+  // Отметка «этот забег уже учтён» живёт в комнате (roundAt): её видят все устройства,
+  // и перезагрузка телефона капитана не считает один и тот же итог второй раз.
+  if(String(n07.roundAt||'')!==bumpKey && window.__t7bumpKey!==bumpKey){
+    window.__t7bumpKey=bumpKey;
+    var nextRound=Math.min(9,(+n07.round||0)+1);
+    t7bumpRound(nextRound,bumpKey,0);
+  }
+}
+var el7=document.getElementById('task07-mount');
+if(!el7){toastMsg('Контейнер задания 7 не найден');return;}
+if(!window.Task07){
+if(!mounted07)toastMsg('Модуль задания 7 не загружен (task07.js)');
+}else if(!mounted07){
+mounted07=true;el7.classList.add('active');document.body.dataset.screen='task07';
+try{if(window.__stopQuestAudio)window.__stopQuestAudio();}catch(e){}
+var mv=document.getElementById('movie');if(mv){try{mv.pause();}catch(e){}}
+var isRun=(t7runnerUid()===NET.uid);
+window.__t7mountedMode=(isRun?'runner':'observer')+':'+t7segKey();
+// запоминаем итог, который уже лежал в базе на момент входа на этот участок:
+// на десятом участке он означает не финал, а экран смены бегуна
+window.__t7resSeed=String((t7node().result&&t7node().result.at)||'');
+// Корпус и энергия одной капсулы на весь путь: новый участок продолжается с тем же
+// процентом повреждения, а не со 100. Если роль перешла на это устройство в середине
+// участка, берём последнюю точку, которую оно видело у бегуна (window.__t7hull).
+var t7res07=t7node().result||{};
+var t7hullNow=(typeof window.__t7hull==='number')?window.__t7hull:null;
+var t7rnd07=+(t7node().round||0);
+var t7sameRound=(window.__t7lastRound===t7rnd07);
+var t7baseInt=(typeof t7res07.integrity==='number')?t7res07.integrity:null;
+var t7int07;
+if(t7sameRound&&t7hullNow!==null) t7int07=t7hullNow;            // роль передана на этом же участке
+else if(t7baseInt!==null) t7int07=t7baseInt;                    // обычный переход на следующий участок
+else t7int07=(t7hullNow!==null)?t7hullNow:100;
+var t7en07=(typeof t7res07.energy==='number')?t7res07.energy:100;
+window.__t7lastRound=t7rnd07;
+try{
+Task07.mount(el7,{
+mode:isRun?'runner':'observer',
+role:isRun?'runner':t7role(),
+stage:t7stageLocal(),
+round:+(t7node().round||0),
+progress:+(t7node().progress||0),
+integrity:t7int07,
+energy:t7en07,
+isCaptain:cap(),
+runnerName:t7runnerName(),
+onHint:publishHint07,
+onProgress:publishProgress07,
+onStartRun:function(){setStage07('run');},
+onSkip10:function(){
+// кнопка автора: сразу к десятому участку, не проходя весь путь
+if(!cap())return;
+var rr=firebase.database().ref('rooms/'+NET.room.code+'/tasks/task07');
+var h0=(typeof window.__t7hull==='number')?window.__t7hull:100;
+rr.update({round:9,stage:'done'})
+.then(function(){return rr.child('result').set({energy:100,integrity:Math.round(h0),passed:0,failed:0,at:Date.now()});})
+.then(function(){window.__t7resSeed=null;mounted07=false;try{Task07.unmount();}catch(e){}tryMount();})
+.catch(function(e){toastMsg('Не удалось перейти к 10 участку: '+(e&&e.message||e));});
+},
+onEnterLab:function(){
+var ref=firebase.database().ref('rooms/'+NET.room.code+'/tasks/task08');
+ref.update({stage:'intro',startsAt:Date.now()+1200,playbackId:1,playing:true,pausedAt:0,fullViewed:false,codeDraft:'',codeAccepted:false,attempts:0,hintLevel:0,completedAt:0})
+.then(function(){return NET.setPhase('task08',Date.now()+1500);})
+.then(function(){setTimeout(tryMount,500);setTimeout(tryMount,1500);setTimeout(tryMount,3000);})
+.catch(function(e){toastMsg('Ошибка перехода к заданию 8: '+(e&&e.message||e));});
+},
+onFinish:report07
+});
+}catch(e){toastMsg('Ошибка монтажа задания 7: '+(e&&e.message||e));}
+}else{
+// смена бегуна: роль у устройства меняется — перемонтируем
+var modeNow=((t7runnerUid()===NET.uid)?'runner':'observer')+':'+t7segKey();
+if(window.__t7mountedMode!==modeNow){
+mounted07=false;
+try{Task07.unmount();}catch(e){}
+tryMount();
+return;
+}
+// модуль уже смонтирован: догоняем состояние комнаты
+try{
+Task07.setStage(t7stageLocal());
+var hh=t7node().hint;
+if(hh&&hh.text&&+(hh.at||0)>(window.__t7hintAt||0)){window.__t7hintAt=+hh.at;Task07.setHint(hh);}
+Task07.setProgress(+(t7node().progress||0));
+Task07.setRunnerName(t7runnerName());
+}catch(e){}
+}
+}
+if(r.state.phase!=='task07'&&mounted07){
+mounted07=false;window.__t7hintAt=0;window.__t7mountedMode=null;window.__t7bumpKey=null;
+if(window.Task07){try{Task07.unmount();}catch(e){}}
+var el7b=document.getElementById('task07-mount');
+if(el7b){el7b.classList.remove('active');el7b.innerHTML='';}
+}
+if(r.state.phase==='task08'&&!mounted08){
+var el8=document.getElementById('task08-mount');
+if(!el8){toastMsg('Контейнер задания 8 не найден');return;}
+if(!window.Task08){toastMsg('Модуль задания 8 не загружен (task08.js)');return;}
+mounted08=true;el8.classList.add('active');document.body.dataset.screen='task08';
+try{if(window.__stopQuestAudio)window.__stopQuestAudio();}catch(e){}
+var mv8=document.getElementById('movie');if(mv8){try{mv8.pause();}catch(e){}}
+try{Task08.mount(el8);toastMsg('Задание 8 запущено');}
+catch(e){mounted08=false;el8.classList.remove('active');toastMsg('Ошибка монтажа задания 8: '+(e&&e.message||e));}
+}
+if(r.state.phase!=='task08'&&mounted08){
+mounted08=false;
+if(window.Task08){try{Task08.unmount();}catch(e){}}
+var el8b=document.getElementById('task08-mount');
+if(el8b){el8b.classList.remove('active');el8b.innerHTML='';}
+}
+if(r.state.phase==='task09'&&!mounted09){
+var el9=document.getElementById('task09-mount');
+if(!el9){toastMsg('Контейнер задания 9 не найден');return;}
+if(!window.Task09){toastMsg('Модуль задания 9 не загружен (task09.js)');return;}
+mounted09=true;el9.classList.add('active');document.body.dataset.screen='task09';
+try{if(window.__stopQuestAudio)window.__stopQuestAudio();}catch(e){}
+var mv9=document.getElementById('movie');if(mv9){try{mv9.pause();}catch(e){}}
+try{Task09.mount(el9);toastMsg('Задание 9 запущено');}
+catch(e){mounted09=false;el9.classList.remove('active');toastMsg('Ошибка монтажа задания 9: '+(e&&e.message||e));}
+}
+if(r.state.phase!=='task09'&&mounted09){
+mounted09=false;
+if(window.Task09){try{Task09.unmount();}catch(e){}}
+var el9b=document.getElementById('task09-mount');
+if(el9b){el9b.classList.remove('active');el9b.innerHTML='';}
+}
+// Задание 10 «Закрытие портала»: отдельный модуль task10.js, фаза комнаты task10.
+// Если файл модуля не скачался (слабый канал, запомненная ошибка загрузки), страница
+// докачивает его сама и возвращает игрока туда, где вся команда: стадия берётся из базы
+// при монтировании, поэтому после перезагрузки экран совпадает с остальными.
+var t10tries=0;
+function t10loading(note){
+var el=document.getElementById('task10-mount');
+if(!el)return;
+el.classList.add('active');document.body.dataset.screen='task10';
+el.innerHTML='<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:#04100f;color:#9fd8d8;text-align:center;padding:24px;box-sizing:border-box">'+
+'<p style="margin:0;color:#30e5dc;font-size:13px;letter-spacing:1.2px;font-weight:700">ЗАДАНИЕ 10</p>'+
+'<p style="margin:0;font-size:16px">'+note+'</p></div>';
+}
+function t10load(){
+if(window.Task10){setTimeout(tryMount,60);return;}
+if(t10tries>=3)return;
+t10tries++;
+var s=document.createElement('script');
+s.src='task10.js?r='+Date.now();
+s.onload=function(){setTimeout(tryMount,60);};
+s.onerror=function(){setTimeout(t10load,1200);};
+document.body.appendChild(s);
+}
+if(r.state.phase==='task10'&&!mounted10){
+var el10=document.getElementById('task10-mount');
+if(!el10){toastMsg('Контейнер задания 10 не найден');return;}
+if(!window.Task10){
+try{if(window.__stopQuestAudio)window.__stopQuestAudio();}catch(e){}
+['movie','street'].forEach(function(id){var v=document.getElementById(id);if(!v)return;try{v.pause();v.muted=true;}catch(e){}});
+t10loading(t10tries>=3?'Не удалось загрузить задание. Обновите страницу.':'Загружаем задание…');
+t10load();return;
+}
+mounted10=true;el10.classList.add('active');document.body.dataset.screen='task10';
+try{if(window.__stopQuestAudio)window.__stopQuestAudio();}catch(e){}
+var mv10=document.getElementById('movie');if(mv10){try{mv10.pause();}catch(e){}}
+try{Task10.mount(el10);toastMsg('Задание 10 запущено');}
+catch(e){mounted10=false;el10.classList.remove('active');toastMsg('Ошибка монтажа задания 10: '+(e&&e.message||e));}
+}
+if(r.state.phase!=='task10'){
+if(mounted10){mounted10=false;if(window.Task10){try{Task10.unmount();}catch(e){}}}
+var el10b=document.getElementById('task10-mount');
+if(el10b&&el10b.classList.contains('active')){el10b.classList.remove('active');el10b.innerHTML='';}
+}
+}
+// Итог маршрута от экрана Бегуна уходит в базу: только события и конечные значения, без потока координат.
+// Стадию пишем только значением «завершено» из схемы задания; экран «СМЕНА БЕГУНА» показываем
+// по факту появления итога (см. tryMount), чтобы не зависеть от значения, которого нет в схеме.
+function noteT7db(what,e){
+  try{ toastMsg('База не приняла: '+what+(e&&e.message?(' ('+e.message+')'):'')); }catch(_){}
+}
+function report07(data){
+try{
+var ref=firebase.database().ref('rooms/'+NET.room.code+'/tasks/task07');
+ref.child('result').set({energy:data.energy|0,integrity:data.integrity|0,
+passed:data.passed|0,failed:data.failed|0,at:Date.now()})
+  .catch(function(e){ noteT7db('итог забега',e); });
+ref.child('stage').set('done').catch(function(e){ noteT7db('стадия',e); });
+}catch(e){ noteT7db('итог забега',e); }
+}
+function addContinueButton(){
+if(!ready())return;
+if(document.body.dataset.screen!=='result')return;
+if(!cap())return;
+if(document.getElementById('bridge-continue'))return;
+var host=document.getElementById('res-actions')||document.querySelector('#result .result-card');
+if(!host)return;
+var b=document.createElement('button');b.id='bridge-continue';b.className='primary res-go';b.type='button';b.textContent='Продолжить квест';
+host.appendChild(b);
+b.onclick=function(){
+b.disabled=true;toastMsg('Переводим команду в задание 2…');
+NET.setPhase('task02',Date.now()+1500).then(function(){
+setTimeout(tryMount,500);setTimeout(tryMount,1500);setTimeout(tryMount,3000);
+}).catch(function(e){b.disabled=false;toastMsg('Ошибка перехода: '+(e&&e.message||e));});
+};
+}
+// Переход 3 → 4: кнопка «Продолжить квест» на экране завершения задания 3.
+// task03.js не изменяется: мост вставляет кнопку в .t3-done (как result → task02).
+function task03Done(){try{var r=NET.room;return !!(r&&r.state&&r.state.phase==='task03'&&r.tasks&&r.tasks.task03&&r.tasks.task03.stage==='done');}catch(e){return false;}}
+function wire4(){
+if(!ready()||!task03Done())return;
+var done=document.querySelector('#t3 .t3-done');if(!done)return;
+if(!cap()){
+if(!done.querySelector('#t3-waitnext')){var p=document.createElement('p');p.id='t3-waitnext';p.className='t3-note';p.textContent='Капитан переведёт команду к заданию 4…';done.appendChild(p);}
+return;
+}
+var old=done.querySelector('#t3-waitnext');if(old)old.parentNode.removeChild(old);
+var btn=document.getElementById('t3-continue');
+if(!btn){
+btn=document.createElement('button');btn.id='t3-continue';btn.className='t3-primary';btn.type='button';btn.textContent='Продолжить квест →';btn.style.marginTop='10px';
+btn.addEventListener('click',function(){
+if(!cap()||btn.disabled)return;
+btn.disabled=true;
+toastMsg('Переводим команду в задание 4…');
+NET.setPhase('task04',Date.now()+1500).then(function(){
+setTimeout(tryMount,500);setTimeout(tryMount,1500);setTimeout(tryMount,3000);
+}).catch(function(e){btn.disabled=false;toastMsg('Ошибка перехода: '+(e&&e.message||e));});
+});
+done.appendChild(btn);
+}
+}
+// Переход 4 → 5: мост вставляет кнопку на экран завершения задания 4 (t4-done).
+// task04.js не меняем: кнопку и подпись правит только мост.
+function task04Done(){try{var r=NET.room;return !!(r&&r.state&&r.state.phase==='task04'&&r.tasks&&r.tasks.task04&&r.tasks.task04.stage==='done');}catch(e){return false;}}
+function wire5(){
+if(!ready())return;
+// Переход 4→5 теперь целиком внутри задания 4 (кнопка #t4-next): мост ничего не добавляет,
+// иначе на экране завершения появлялась бы вторая кнопка.
+if(document.getElementById('t4-next'))return;
+var done=document.querySelector('#t4 .t4-done');if(!done)return;
+var note=done.querySelector('.t4-note');
+if(note&&!note.getAttribute('data-bridge5')){note.setAttribute('data-bridge5','1');note.textContent='Сектор зачищен: все десять химер распознаны. Дальше — голос аномалии.';}
+if(!cap()){
+if(!done.querySelector('#t4-waitnext')){var p=document.createElement('p');p.id='t4-waitnext';p.className='t4-note';p.textContent='Капитан переведёт команду к заданию 5…';done.appendChild(p);}
+return;
+}
+var old=done.querySelector('#t4-waitnext');if(old)old.parentNode.removeChild(old);
+var btn=document.getElementById('t4-continue');
+if(!btn){
+btn=document.createElement('button');btn.id='t4-continue';btn.className='t4-primary';btn.type='button';btn.textContent='Продолжить квест →';btn.style.marginTop='10px';
+btn.addEventListener('click',function(){
+if(!cap()||btn.disabled)return;
+btn.disabled=true;
+toastMsg('Переводим команду в задание 5…');
+NET.setPhase('task05',Date.now()+1500).then(function(){
+setTimeout(tryMount,500);setTimeout(tryMount,1500);setTimeout(tryMount,3000);
+}).catch(function(e){btn.disabled=false;toastMsg('Ошибка перехода: '+(e&&e.message||e));});
+});
+done.appendChild(btn);
+}
+}
+// Переход 5 → 6: мост вставляет кнопку на экран завершения задания 5 (t5-done).
+// task05.js не меняем: подпись и кнопку правит только мост.
+function task05Done(){try{var r=NET.room;return !!(r&&r.state&&r.state.phase==='task05'&&r.tasks&&r.tasks.task05&&r.tasks.task05.stage==='done');}catch(e){return false;}}
+function wire6(){
+if(!ready()||!task05Done())return;
+var done=document.querySelector('#t5 .t5-done');if(!done)return;
+var note=done.querySelector('.t5-note');
+if(note&&!note.getAttribute('data-bridge6')){note.setAttribute('data-bridge6','1');note.textContent='Дальше — танец Лума: команда расставит движения по порядку, а капитан разгадает слово.';}
+if(!cap()){
+
+return;
+}
+var old=done.querySelector('#t5-waitnext');if(old)old.parentNode.removeChild(old);
+if(document.getElementById('t5-continue'))return;
+var btn=document.createElement('button');btn.id='t5-continue';btn.className='t5-primary';btn.type='button';btn.textContent='Продолжить квест →';btn.style.marginTop='10px';
+btn.addEventListener('click',function(){
+if(!cap()||btn.disabled)return;
+btn.disabled=true;
+toastMsg('Переводим команду в задание 6…');
+NET.setPhase('task06',Date.now()+1500).then(function(){
+setTimeout(tryMount,500);setTimeout(tryMount,1500);setTimeout(tryMount,3000);
+}).catch(function(e){btn.disabled=false;toastMsg('Ошибка перехода: '+(e&&e.message||e));});
+});
+done.appendChild(btn);
+}
+// Переход 2 → 3 по аналогии с 1 → 2: мост добавляет обработчик капитанской кнопке
+// «Продолжить квест» задания 2 (task02.js не изменяется) и переводит фазу на task03.
+function task02Done(){try{var r=NET.room;return !!(r&&r.state&&r.state.phase==='task02'&&r.tasks&&r.tasks.task02&&r.tasks.task02.stage==='done');}catch(e){return false;}}
+function wire3(){
+if(!ready()||!cap()||!task02Done())return;
+var btn=document.getElementById('t2-continue');
+if(!btn||btn.getAttribute('data-bridge3'))return;
+btn.setAttribute('data-bridge3','1');
+btn.addEventListener('click',function(){
+if(!cap()||btn.disabled)return;
+btn.disabled=true;
+var note=document.getElementById('t2-donenote');if(note)note.hidden=true;
+toastMsg('Переводим команду в задание 3…');
+NET.setPhase('task03',Date.now()+1500).then(function(){
+setTimeout(tryMount,500);setTimeout(tryMount,1500);setTimeout(tryMount,3000);
+}).catch(function(e){btn.disabled=false;btn.hidden=false;if(note)note.hidden=true;toastMsg('Ошибка перехода: '+(e&&e.message||e));});
+});
+}
+// Переход 6 → 7: кнопка «Продолжить квест» на экране завершения задания 6.
+function task06Done(){try{var r=NET.room;return !!(r&&r.state&&r.state.phase==='task06'&&r.tasks&&r.tasks.task06&&r.tasks.task06.stage==='done');}catch(e){return false;}}
+function wireTask07(){
+if(!ready()||!task06Done())return;
+var done=document.querySelector('#task06-mount .t6-done');if(!done)return;
+var note=done.querySelector('.t6-note');
+if(note&&!note.getAttribute('data-bridge7')){note.setAttribute('data-bridge7','1');note.textContent='Дальше — прорыв к лаборатории: бег по улицам аномалии с капсулой в руках.';}
+if(!cap()){
+
+return;
+}
+var oldw=done.querySelector('#t6-waitnext');if(oldw)oldw.parentNode.removeChild(oldw);
+if(document.getElementById('t6-continue'))return;
+var btn=document.createElement('button');btn.id='t6-continue';btn.className='t6-primary';btn.type='button';
+btn.textContent='Продолжить квест →';btn.style.marginTop='10px';
+btn.addEventListener('click',function(){
+if(!cap()||btn.disabled)return;
+btn.disabled=true;
+toastMsg('Переводим команду в задание 7…');
+var ref=firebase.database().ref('rooms/'+NET.room.code+'/tasks/task07');
+// Сначала — только то, без чего переход не состоится. Чистка старых значений идёт
+// отдельно и не может отменить переход: сбой на любом узле больше не останавливает команду.
+ref.child('stage').set('intro')
+.then(function(){return ref.child('startsAt').set(Date.now()+1500);})
+.then(function(){return ref.child('round').set(0);})
+.then(function(){
+  try{localStorage.removeItem('t7bump:'+(NET.room.code||''));}catch(e){}
+  try{t7clearHanded();}catch(e){}
+  window.__t7hull=null;window.__t7wasRunner=null;window.__t7resSeed='';
+  return NET.setPhase('task07',Date.now()+1500);
+})
+.then(function(){
+  toastMsg('Задание 7 открыто.');
+  setTimeout(tryMount,500);setTimeout(tryMount,1500);setTimeout(tryMount,3000);
+  // Чистка прошлого забега — по возможности: каждая ошибка глушится отдельно.
+  ref.child('result').remove().catch(function(){});
+  ref.child('hint').remove().catch(function(){});
+  ref.child('progress').set(0).catch(function(){});
+})
+.catch(function(e){btn.disabled=false;toastMsg('Ошибка перехода к заданию 7: '+(e&&e.message||e));});
+});
+done.appendChild(btn);
+}
+var wasCap=null;
+setInterval(function(){var isC=false;try{isC=ready()&&cap();}catch(e){}if(wasCap===null)wasCap=isC;if(wasCap&&!isC){toastMsg('Капитанство передано другому устройству. Вы теперь игрок: действия капитана недоступны.');}if(isC!==wasCap)wasCap=isC;addContinueButton();wire3();wire4();wire5();wire6();wireTask07();tryMount();},500);
+})();
+</script>
+<script>
+// ПАТЧ 2.3: QR по центру везде, компактные плашки боя, бой стартует после доигрывания аудио, звук говорящих видео только у капитана, тихий сторож видео.
+(function(){
+function inRoom(){try{return window.NET&&NET.inRoom();}catch(e){return false;}}
+function cap(){try{return NET.inRoom()&&NET.isCaptain();}catch(e){return false;}}
+function toastMsg(s){var t=document.getElementById('toast');if(!t)return;t.textContent=s;t.style.display='block';clearTimeout(window.__pt);window.__pt=setTimeout(function(){t.style.display='none';},6000);}
+function playVoice(name){try{var a=new Audio('assets/'+name);a.volume=0.9;a.play().catch(function(){});}catch(e){}}
+function roomCode(){return inRoom()?(NET.room.code||'').toLowerCase():'';}
+function qrUrl(code){return location.origin+location.pathname+'?room='+code;}
+// Полный экран: входим при каждом нажатии, если режим выпал. Обработчик на click (после
+// обработчика кнопки), чтобы нажатие по цифре успело сработать до смены режима.
+function fsEnter(){
+try{
+if(document.fullscreenElement||document.webkitFullscreenElement)return;
+var el=document.documentElement;
+if(el.requestFullscreen){var p=el.requestFullscreen();if(p&&p.catch)p.catch(function(){});}
+else if(el.webkitRequestFullscreen){el.webkitRequestFullscreen();}
+}catch(e){}
+}
+document.addEventListener('click',fsEnter,false);
+function renderQr(el,code,size){
+if(!el||!code)return;
+if(el.dataset.code===code&&el.childElementCount)return;
+el.dataset.code=code;el.innerHTML='';
+if(window.QRCode){try{new QRCode(el,{text:qrUrl(code),width:size,height:size,correctLevel:QRCode.CorrectLevel.M});}catch(e){}}
+}
+// --- большой QR по нажатию ---
+var popup=document.getElementById('qr-popup');
+function openPopup(){
+var code=roomCode();if(!code)return;
+document.getElementById('qr-popup-code').textContent=code;
+renderQr(document.getElementById('qr-popup-img'),code,210);
+popup.style.display='flex';
+}
+popup.addEventListener('click',function(){popup.style.display='none';});
+// --- виджет: справа сверху на всех экранах; в Обороне — по центру вверху (возврат выбывших);
+// в задании 2 виден по решению автора (06.11). Нажатие раскрывает большой QR для сканирования.
+var widget=document.getElementById('qr-widget');
+widget.addEventListener('click',openPopup);
+function refreshWidget(){
+var code=roomCode();
+var scr=document.body.dataset.screen||'';
+// В задании 8 часы и сектор записи стоят в правом верхнем углу кадра (ТЗ): виджет там закрываем.
+// В задании 9 QR нужен на экране (просьба автора 26.11).
+var blocked=(scr==='task08');
+widget.style.display=(code&&!blocked)?'flex':'none';
+// В задании 2 QR держим по центру вверху: справа он перекрывал цифры.
+var center=(scr==='battle')||(scr==='task02');
+widget.style.left=center?'50%':'auto';
+widget.style.right=center?'auto':'6px';
+widget.style.transform=center?'translateX(-50%)':'none';
+// В задании 2 держим QR по центру сверху и уменьшаем: снизу кнопки, перекрывать нельзя.
+widget.style.top=(scr==='task02')?'2px':'6px';
+var codeEl=document.getElementById('qr-widget-code');
+if(codeEl)codeEl.style.display=(scr==='task02')?'none':'block';
+var imgEl=document.getElementById('qr-widget-img');
+if(imgEl){imgEl.style.width=(scr==='task02')?'34px':'44px';imgEl.style.height=(scr==='task02')?'34px':'44px';}
+if(code){
+document.getElementById('qr-widget-code').textContent=code;
+renderQr(document.getElementById('qr-widget-img'),code,44);
+}
+}
+// --- звук инструкций только у капитана; во время игры звук возвращается всем ---
+var lastSoundMode=null;
+function handleMute(){
+if(!inRoom())return;
+var c=cap();
+var screen=document.body.dataset.screen||'';
+var r=NET.room;
+var st=(r&&r.tasks&&r.tasks.task02&&r.tasks.task02.stage)||'';
+var instruction=(screen==='lobby'||screen==='cinema'||screen==='brief'||(r&&r.state&&r.state.phase==='task02'&&(st==='wait'||st==='intro')));
+var shouldMute=instruction&&!c;
+var mode=(shouldMute?'muted':'audible')+'_'+(c?'cap':'player');
+if(mode===lastSoundMode)return;
+lastSoundMode=mode;
+if(window.__setMuted)window.__setMuted(shouldMute);
+}
+// --- подписи «ожидание капитана», когда роль реально перешла ---
+function handleWaitingLabels(){
+if(!inRoom())return;
+var waitingCaptain=cap()===false&&document.body.dataset.screen!=='lobby';
+var t=document.getElementById('movie-title');
+if(t&&t.textContent==='Ожидание капитана…'&&cap()){t.textContent='Вы — новый капитан. Нажмите «Продолжить», когда будете готовы.';var nb=document.getElementById('movie-next');if(nb)nb.classList.remove('hidden');}
+var ln=document.getElementById('loading-note');
+if(ln&&ln.textContent.indexOf('капитан')>=0&&cap()){ln.textContent='Вы — новый капитан.';var bs=document.getElementById('battle-start');if(bs&&document.body.dataset.screen==='brief'){bs.disabled=false;}}
+var ag=document.getElementById('again');
+if(ag&&ag.disabled&&cap()&&document.body.dataset.screen==='result'){ag.disabled=false;ag.textContent='Повторить оборону для команды →';}
+var pn=document.getElementById('t2-playernote');
+if(pn&&!pn.hidden&&cap()){pn.hidden=true;var cb=document.getElementById('t2-continue');if(cb)cb.hidden=false;var dn=document.getElementById('t2-donenote');if(dn)dn.hidden=true;}
+var st=document.getElementById('t2-start');
+if(st&&!st.hidden){var sb=document.getElementById('t2-start-btn');var wn=document.getElementById('t2-waitnote');if(sb&&wn){sb.hidden=!cap();wn.hidden=cap();}}
+}
+// --- бой: аудио доигрывает → старт ---
+var brief={key:'',t0:0,fired:false};
+function handleBrief(){
+if(!cap()||!inRoom()||document.body.dataset.screen!=='brief'){brief.key='';return;}
+var r=NET.room;if(!r||!r.state||r.state.phase!=='brief'){brief.key='';return;}
+var key=r.code+'_'+(r.state?r.state.startsAt:0);
+if(key!==brief.key){brief.key=key;brief.t0=Date.now();brief.fired=false;}
+if(brief.fired)return;
+var me=r.players&&r.players[NET.uid];
+var audioDone=!!(me&&me.seg==='rules');
+var hardCap=Date.now()>brief.t0+60000;
+if(audioDone||hardCap){
+brief.fired=true;
+setTimeout(function(){
+var rr=NET.room;
+if(rr&&rr.state&&rr.state.phase==='brief'&&cap()){NET.setPhase('battle',Date.now()+2000,300000);}
+},3000);
+}
+}
+// --- голоса задания 2 ---
+var seqKey='',swapKey='';
+function handleTask2Voice(){
+if(!inRoom())return;
+var r=NET.room;if(!r||!r.tasks||!r.tasks.task02)return;
+var t=r.tasks.task02;var st=t.stage||'wait';
+if(st==='sequence'&&cap()){var k1=r.code+'_seq_'+(t.startsAt||0);if(seqKey!==k1){seqKey=k1;playVoice('volt_task2.mp3');}}
+if(st==='swap'&&cap()){var k2=r.code+'_swap_'+(t.startsAt||0);if(swapKey!==k2){swapKey=k2;playVoice('volt_swap.mp3');}}
+// Кнопка «Инструкция» и значки звука в задании 2 убраны по требованию автора.
+var oldBtn=document.getElementById('t2-instr-btn');
+if(oldBtn){oldBtn.remove();}
+}
+// --- тихий сторож видео задания 2 ---
+// Только «дожать» воспроизведение, если оно не началось.
+// Перезагрузку файла (v.load()) здесь делать нельзя: пока ролик буферизуется, currentTime
+// стоит на нуле, сторож решал, что видео зависло, и запускал скачивание заново — так ролик
+// не мог догрузиться минутами. Загрузку и повторы теперь ведёт сам task02.js.
+function watchdog(){
+if(!inRoom())return;
+var r=NET.room;var st=(r.tasks&&r.tasks.task02&&r.tasks.task02.stage)||'';
+var v=document.querySelector('#t2 .t2-video');
+if(!v||!(st==='intro'||st==='sequence'||st==='reveal'))return;
+var at=(r.tasks.task02.startsAt)||0;
+if(v.paused&&at&&Date.now()>at+1500){v.play().catch(function(){});}
+}
+// --- код из QR подставляется в поле ввода ---
+var m=location.search.match(/[?&]room=([a-zA-Z0-9]+)/);
+if(m){try{localStorage.setItem('anomaly-room',m[1].toLowerCase());}catch(e){}}
+function prefillRoom(){
+var inp=document.getElementById('room-input');
+if(inp&&!inp.value){var c=localStorage.getItem('anomaly-room');if(c)inp.value=c;}
+}
+// --- голос лобби у капитана ---
+var lobbyKey='';
+function handleLobbyVoice(){
+if(!cap()||!inRoom()||document.body.dataset.screen!=='lobby')return;
+var k=roomCode();if(!k||lobbyKey===k)return;lobbyKey=k;playVoice('volt_lobby.mp3');
+}
+setInterval(function(){refreshWidget();prefillRoom();handleMute();handleWaitingLabels();handleBrief();handleLobbyVoice();handleTask2Voice();watchdog();},700);
+})();
+</script>
+
+<script>
+// ===== Просмотр заданий: капитан может открыть начало или конец любого задания =====
+(function(){
+function toast(s){var t=document.getElementById('toast');if(!t)return;t.textContent=s;t.style.display='block';clearTimeout(window.__jt);window.__jt=setTimeout(function(){t.style.display='none';},4000);}
+function cap(){try{return !!(window.NET&&NET.inRoom()&&NET.isCaptain()&&NET.room&&NET.room.code);}catch(e){return false;}}
+// [номер, подпись, фаза начала, фаза конца, узел задания (или '')]
+var LIST=[
+['1','Оборона','brief','result',''],
+['2','Кристальный шифр','task02','task02','task02'],
+['3','Чувства Лума','task03','task03','task03'],
+['4','Химеры','task04','task04','task04'],
+['5','Голос аномалии','task05','task05','task05'],
+['6','Танец Лума','task06','task06','task06'],
+['7','Прорыв к лаборатории','task07','task07','task07'],
+['8','Место искажения','task08','task08','task08'],
+['9','Зарядка Стабилизатора','task09','task09','task09'],
+['10','Закрытие портала','task10','task10','task10']
+];
+var box=document.createElement('div');box.id='jump-panel';
+box.style.cssText='position:fixed;right:10px;bottom:10px;z-index:9000;display:flex;flex-direction:column;align-items:flex-end;gap:6px;font-family:inherit';
+var list=document.createElement('div');
+list.style.cssText='display:none;flex-direction:column;gap:4px;max-height:64vh;overflow:auto;background:rgba(8,22,26,.94);border:1px solid rgba(190,245,245,.35);border-radius:12px;padding:8px;box-shadow:0 10px 30px #0008';
+var head=document.createElement('div');head.textContent='Просмотр заданий · переводит капитан';head.style.cssText='font-size:11px;color:#7fbfbd;padding:2px 4px 6px;text-align:left';
+list.appendChild(head);
+LIST.forEach(function(t){
+ var row=document.createElement('div');
+ row.style.cssText='display:flex;align-items:center;gap:6px;white-space:nowrap';
+ var name=document.createElement('span');
+ name.textContent=t[0]+'. '+t[1];
+ name.style.cssText='font-size:12px;color:#cdeceb;min-width:150px';
+ row.appendChild(name);
+ [['начало','start'],['конец','end']].forEach(function(a){
+   var b=document.createElement('button');b.type='button';b.textContent=a[0];
+   b.style.cssText='font-size:12px;min-height:28px;padding:2px 10px;border-radius:8px;border:1px solid rgba(190,245,245,.4);background:#123039;color:#fff;cursor:pointer';
+   b.onclick=function(){jump(t, a[1]);};
+   b.setAttribute('data-act',a[1]);
+   row.appendChild(b);
+ });
+ list.appendChild(row);
+});
+function paint(){
+ var okc=cap();
+ list.querySelectorAll('button').forEach(function(b){
+   b.style.opacity=okc?'1':'.45';
+   b.style.cursor=okc?'pointer':'not-allowed';
+ });
+}
+setInterval(paint,900);
+var toggle=document.createElement('button');toggle.type='button';toggle.id='jump-toggle';toggle.textContent='⏭';toggle.title='Просмотр заданий';
+toggle.style.cssText='width:46px;height:46px;min-height:0;padding:0;border-radius:50%;border:2px solid #30e5dc;background:rgba(8,26,30,.92);color:#30e5dc;font-size:18px;cursor:pointer;opacity:.95;box-shadow:0 0 14px rgba(48,229,220,.5)';
+toggle.onclick=function(){list.style.display=(list.style.display==='none'?'flex':'none');};
+box.appendChild(list);box.appendChild(toggle);/* панель кладём внутрь #app: при полноэкранном режиме видно только содержимое #app */
+(document.getElementById('app')||document.body).appendChild(box);
+function setTask(node,data){
+ return firebase.database().ref('rooms/'+NET.room.code+'/tasks/'+node).update(data);
+}
+function jump(t,which){
+ if(!cap()){toast(window.NET&&NET.inRoom()?'Открывать задания может капитан комнаты.':'Сначала создайте комнату — тогда откроются задания.');return;}
+ var phase=t[which==='start'?2:3],node=t[4];
+ var p=Promise.resolve();
+ if(node){
+  if(which==='start'){
+   var u={stage:node==='task07'?'intro':'wait'};if(node==='task07'){u.startsAt=Date.now()+1200;u.round=0;}
+   p=p.then(function(){return setTask(node,u);});
+  }else{
+   var u2={stage:'done'};
+   if(node==='task07'){u2.round=9;u2.result={energy:100,integrity:100,passed:0,failed:0,at:Date.now()};}
+   p=p.then(function(){return setTask(node,u2);});
+  }
+ }
+ p.then(function(){return NET.setPhase(phase,Date.now()+800);})
+ .then(function(){
+   if(phase==='result'){
+     document.querySelectorAll('.screen').forEach(function(el){el.classList.remove('active');});
+     var rs=document.getElementById('result');if(rs)rs.classList.add('active');
+     document.body.dataset.screen='result';
+   }
+   toast('Открыто: '+t[0]+'. '+t[1]+' — '+(which==='start'?'начало':'конец'));
+ })
+ .catch(function(e){toast('Не удалось открыть: '+(e&&e.message||e));});
+}
+
+})();
+</script>
+
+<script>
+// Инструкция задания 7 весит 23 МБ — начинаем качать её уже в задании 6,
+// чтобы к моменту перехода ролик был готов.
+(function(){
+var warmed=false;
+setInterval(function(){
+ try{
+  if(warmed)return;
+  var r=window.NET&&NET.room;if(!r||!r.state)return;
+  var ph=r.state.phase;
+  if(ph!=='task06'&&ph!=='task07')return;
+  warmed=true;
+  var v=document.createElement('video');
+  v.src='assets/v07_intro.mp4';v.preload='auto';v.muted=true;v.playsInline=true;
+  v.setAttribute('aria-hidden','true');
+  v.style.cssText='position:absolute;left:-9999px;top:0;width:2px;height:2px;opacity:0;pointer-events:none';
+  (document.getElementById('app')||document.body).appendChild(v);
+  try{v.load();}catch(e){}
+ }catch(e){}
+},2000);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,377 @@
+/* ============================================================
+   КВЕСТ «АНОМАЛИЯ» — ЕДИНЫЙ ФАЙЛ СТИЛЕЙ (v3)
+   Образцы взяты с рабочих элементов:
+     • поле ввода — как «Введите имя» на первом экране;
+     • кнопка     — как «▶ Запустить видео для всех» на старте задания
+                    (шрифт 19px, высота 54px, скругление 12).
+   Внизу файла — точечные правки внутри заданий 4 и 8.
+   Область действия: вход, лобби, выбор роли, экран видео,
+   экраны итогов и брифинга. ЭКРАНЫ ЗАДАНИЙ НЕ ТРОГАЮТСЯ.
+   Подключать ПОСЛЕДНИМ в index.html:
+     <link rel="stylesheet" href="quest-ui.css?v=001">
+   ============================================================ */
+
+@font-face{font-family:QuestSans;src:url('assets/fonts/DejaVuSans.ttf')}
+@font-face{font-family:QuestSans;src:url('assets/fonts/DejaVuSans-Bold.ttf');font-weight:700}
+
+:root{
+  /* цвет */
+  --q-accent:#30e5dc;
+  --q-accent-2:#25c8bd;
+  --q-field-border:#25e9e9;
+  --q-glow:rgba(37,233,233,.55);
+  --q-glow-in:rgba(37,233,233,.18);
+  --q-text:#ffffff;
+  --q-text-2:#9fd8d8;
+  --q-panel:#14292f;
+  --q-panel-deep:rgba(13,22,26,.92);
+  --q-border:rgba(190,245,245,.35);
+  --q-field-bg:rgba(4,22,26,.85);
+  --q-btn-text:#04141a;
+
+  /* ТРИ РАЗМЕРА ШРИФТА — больше не нужно */
+  --q-fs-h:clamp(26px,3.6vw,52px);      /* ЗАГОЛОВОК — как «Кристальный шифр» */
+  --q-fs-sub:clamp(18px,2.8vh,28px);    /* ПОДЗАГОЛОВОК    */
+  --q-fs-text:clamp(15px,2vh,20px);     /* ТЕКСТ           */
+  --q-field-fs:clamp(18px,2.4vw,26px);  /* буквы в поле — как на входе */
+  --q-btn-fs:19px;                      /* шрифт кнопки — как на старте задания */
+
+  /* размеры */
+  --q-field-h:clamp(46px,7.2vh,64px);
+  --q-btn-h:clamp(46px,7vh,62px);
+  --q-r:12px;
+  --q-r-lg:24px;
+  --q-gap:clamp(10px,2vh,20px);
+}
+
+/* --- база ---------------------------------------------------- */
+body{font-family:QuestSans;color:var(--q-text)}
+:is(#home,#lobby,#role,#cinema,#brief,#result,.modal) p,
+:is(#home,#lobby,#role,#cinema,#brief,#result,.modal) label,
+:is(#home,#lobby,#role,#cinema,#brief,#result,.modal) .note{
+  font-size:var(--q-fs-text);line-height:1.4}
+
+/* ЗАГОЛОВОК */
+:is(#home,#lobby,#role,#cinema,#brief,#result,.modal) h1,
+:is(#home,#lobby,#role,#cinema,#brief,#result,.modal) .q-h{
+  font-family:QuestSans;font-weight:700;text-transform:uppercase;
+  font-size:var(--q-fs-h)!important;line-height:1.08!important;
+  letter-spacing:.04em;color:var(--q-accent);margin:0 0 var(--q-gap);
+  text-align:center;text-shadow:0 0 18px rgba(48,229,220,.45);
+}
+/* ПОДЗАГОЛОВОК */
+:is(#home,#lobby,#role,#cinema,#brief,#result,.modal) h2,
+:is(#home,#lobby,#role,#cinema,#brief,#result,.modal) .q-sub{
+  font-family:QuestSans;font-weight:700;font-size:var(--q-fs-sub)!important;
+  line-height:1.2!important;color:var(--q-text);margin:0 0 8px;text-align:center;
+}
+
+/* --- ПОЛЕ ВВОДА: как «Введите имя» --------------------------- */
+:is(#home,#lobby,#role,#cinema,#brief,#result,.modal) input:not([type=checkbox]){
+  font-family:QuestSans;font-size:var(--q-field-fs);color:var(--q-text);
+  height:var(--q-field-h);width:100%;box-sizing:border-box;
+  padding:0 18px;border:2px solid var(--q-field-border);border-radius:var(--q-r);
+  background:var(--q-field-bg);
+  box-shadow:0 0 14px var(--q-glow),inset 0 0 18px var(--q-glow-in);
+}
+:is(#home,#lobby,#role) input::placeholder{color:var(--q-text-2);opacity:1}
+:is(#home,#lobby,#role) input:focus{outline:none;
+  box-shadow:0 0 22px rgba(37,233,233,.85),inset 0 0 22px rgba(37,233,233,.25)}
+
+/* --- КНОПКИ -----------------------------------------------
+   Главная — градиент с тёмным текстом (как на старте задания).
+   Второстепенная — тёмная плашка с рамкой, белый текст.
+   Выбор (роль, размер команды) — тёмная плашка, белая цифра;
+   выбранная — бирюзовая цифра и бирюзовая рамка.              */
+:is(#home,#lobby,#role,#cinema,#brief,#result,.modal) button:not(.icon):not(.home-go):not(.secondary):not(.size-pick){
+  font-family:QuestSans;font-weight:700;font-size:var(--q-btn-fs);
+  color:var(--q-btn-text);line-height:1.15;
+  min-height:var(--q-btn-h);padding:0 26px;border:0;border-radius:var(--q-r);
+  background:linear-gradient(110deg,var(--q-accent-2),var(--q-accent));
+  box-shadow:none;display:inline-flex;align-items:center;justify-content:center;
+  gap:10px;cursor:pointer;
+}
+:is(#home,#lobby,#role,#cinema,#brief,#result,.modal) .secondary{
+  font-family:QuestSans;font-weight:700;font-size:var(--q-btn-fs);
+  color:var(--q-text);line-height:1.15;min-height:var(--q-btn-h);padding:0 26px;
+  /* рамка 0.45 вместо 0.35 — контраст к фону 3.75:1 (норма для границ 3:1) */
+  border:2px solid rgba(190,245,245,.45);border-radius:var(--q-r);
+  background:var(--q-panel-deep);box-shadow:none;
+  display:inline-flex;align-items:center;justify-content:center;cursor:pointer;
+}
+:is(#role) .size-pick{
+  font-family:QuestSans;font-weight:700;font-size:var(--q-btn-fs);
+  color:#fff;min-height:52px;padding:0;border-radius:var(--q-r);
+  border:2px solid rgba(190,245,245,.45);background:#0b1a1e;
+  box-shadow:none;cursor:pointer;
+}
+:is(#role) .size-pick.primary{
+  color:var(--q-accent);border-color:var(--q-accent);
+  background:#0b1a1e;box-shadow:0 0 14px var(--q-glow);
+}
+/* Нажатие: заметное затемнение и светлая внутренняя обводка вместо
+   сжатия на 1.5%, которое на глаз не читалось. Положение и размер
+   кнопки не меняются — вёрстка не дёргается. */
+:is(#home,#lobby,#role,#cinema,#brief,#result,.modal) button:active{
+  transform:none;filter:brightness(.86);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.5)}
+/* у главной кнопки базовое правило с четырьмя :not() сильнее — повторяем
+   ту же специфичность, иначе внутренняя обводка не появляется */
+:is(#home,#lobby,#role,#cinema,#brief,#result,.modal) button:not(.icon):not(.home-go):not(.secondary):not(.size-pick):active{
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.5)}
+:is(#home,#lobby,#role,#cinema,#brief,#result,.modal) .secondary:active,
+:is(#role) .size-pick:active{
+  filter:none;background:#1c3b43;border-color:var(--q-accent);
+  box-shadow:inset 0 0 0 2px rgba(48,229,220,.45)}
+:is(#home,#lobby,#role,#cinema,#brief,#result,.modal) button:disabled{opacity:.55}
+
+/* --- ПЕРВЫЙ ЭКРАН: поля длиннее ------------------------------ */
+#home form#entry{width:min(660px,80vw)}
+#home .home-go{width:min(660px,80vw)}
+
+/* --- ВТОРОЙ ЭКРАН: каменный фон, всё по центру --------------- */
+#role{background:#000 url('assets/bg_role.png') center/cover no-repeat;align-items:center;justify-content:center}
+#role .glass{background:none;border:0;border-radius:0;box-shadow:none;backdrop-filter:none;
+  width:min(620px,86vw);padding:0}
+#role .brief-card{display:flex;flex-direction:column;align-items:center;gap:10px}
+#role .lobby-buttons{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#role-card.create-mode #create-box{display:flex;flex-direction:column;gap:8px;align-items:center;width:100%}
+
+/* --- панели -------------------------------------------------- */
+:is(#home,#lobby,#brief,#result) .glass{
+  background:var(--q-panel);border:2px solid rgba(190,245,245,.35);
+  border-radius:var(--q-r-lg);box-shadow:none;backdrop-filter:none}
+
+
+/* ============================================================
+   ТОЧЕЧНЫЕ ПРАВКИ ВНУТРИ ЗАДАНИЙ
+   ============================================================ */
+
+/* --- Задание 4 «Химеры»: поле и «Проверить» на одной линии -----
+   Поля стоят с подписью сверху, поэтому кнопка «Проверить» висела
+   выше их нижнего края. Прижимаем кнопки к нижнему краю полей
+   и даём им ту же высоту, что у поля (44 px, на телефоне 38).   */
+#t4 .t4-panel{align-items:center}
+#t4 .t4-panel>.t4-primary,
+#t4 .t4-panel>.t4-secondary{height:44px;min-height:44px;margin:0;padding:0 18px;
+  display:inline-flex;align-items:center;justify-content:center}
+#t4 .t4-kbrow .t4-kbwin-input{height:46px}
+#t4 .t4-kbrow .t4-kbok{height:46px;min-height:46px}
+@media(max-height:520px){
+  #t4 .t4-panel>.t4-primary,
+  #t4 .t4-panel>.t4-secondary{height:38px;min-height:38px}
+}
+
+/* --- Задание 8: вопрос про Лума — как заголовок --------------- */
+#t8-quiz>.t8-note:first-of-type{
+  font-size:clamp(20px,3.2vh,30px);line-height:1.25;font-weight:700;
+  color:var(--q-text);max-width:720px;margin:0 0 10px}
+/* --- Задание 8: «3971 — запомните его» — бирюзовым ------------- */
+#t8 .t8-screen.t8-done>h1{color:var(--q-accent);text-shadow:0 0 22px rgba(48,229,220,.55)}
+/* --- Задание 8: отступ после «Пересмотреть видео» -------------
+   Кнопка остаётся прежней (второстепенный вид), но отходит от
+   следующей строки так же, как от неё до «Продолжить квест».    */
+#t8 #t8-watchagain{margin:6px 0 16px}
+
+/* --- Задания 5 и 6: поле и кнопка одной высоты, по центру ----- */
+#t5 .t5-panel{align-items:center}
+#t5 .t5-panel input{height:46px}
+#t5 .t5-panel .t5-primary{height:46px;min-height:46px;display:inline-flex;align-items:center;justify-content:center}
+#t5 .t5-kbrow .t5-kbwin-input{height:46px}
+#t5 .t5-kbrow .t5-kbok{height:46px;min-height:46px}
+#t6 .t6-word-row{align-items:center}
+#t6 .t6-word-row input{height:46px}
+#t6 .t6-word-row .t6-primary{height:46px;min-height:46px;display:inline-flex;align-items:center;justify-content:center}
+#t6 .t6-kbrow .t6-kbwin-input{height:46px}
+#t6 .t6-kbrow .t6-kbok{height:46px;min-height:46px}
+@media(max-height:520px){
+  #t5 .t5-panel input,#t5 .t5-panel .t5-primary{height:40px;min-height:40px}
+  #t6 .t6-word-row input,#t6 .t6-word-row .t6-primary{height:40px;min-height:40px}
+}
+
+/* ---------- Служебные надписи: ожидание, загрузка, подсказки ---------- */
+/* Один вид на весь квест: мелкий текст, один оттенок, по центру. */
+[class*="waitnote"],[id*="waitnote"],[class$="-note"],
+.t2-captainnote,.t4-reqnote{
+  font-family:QuestSans;font-size:14px!important;line-height:1.4!important;
+  font-weight:400!important;color:var(--q-text-2)!important;text-align:center;
+  letter-spacing:0;margin:8px 0 0;max-width:92vw}
+
+/* ---------- Подсказка «чей ход» и служебные плашки ---------- */
+#cap-hint{
+  position:fixed;left:50%;transform:translateX(-50%);
+  /* вверху по центру стоит QR-код команды и плашки — подсказку опускаем ниже,
+     иначе две надписи накладывались друг на друга */
+  top:calc(62px + env(safe-area-inset-top));z-index:880;display:none;
+  padding:5px 14px;border-radius:10px;font-family:QuestSans;font-size:13px;
+  letter-spacing:.03em;color:var(--q-text-2);background:rgba(9,20,24,.82);
+  border:1px solid rgba(190,245,245,.28);pointer-events:none;text-align:center;max-width:92vw}
+#cap-hint.show{display:block}
+
+#sys-plaque{
+  position:fixed;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);
+  z-index:1000;display:none;padding:6px 14px;border-radius:10px;font-family:QuestSans;
+  font-size:14px;font-weight:700;letter-spacing:.02em;text-align:center;max-width:92vw;
+  background:rgba(9,20,24,.92);border:1px solid var(--q-accent);color:var(--q-accent)}
+#sys-plaque.show{display:block}
+#sys-plaque.warn{border-color:#ffb35c;color:#ffb35c}
+
+/* --- Задание 4 «Химеры»: поле и «Проверить» на одной линии -----
+   Поля стоят с подписью сверху, поэтому кнопка «Проверить» висела
+   выше их нижнего края. Прижимаем кнопки к нижнему краю полей
+   и даём им ту же высоту, что у поля (44 px, на телефоне 38).   */
+#t4 .t4-panel{align-items:flex-end}
+/* Общий стиль полей даёт полю отступ снизу 16 px — из-за него поле «выше» кнопки */
+#t4 .t4-panel input{margin:0}
+#t4 .t4-panel>.t4-primary,
+#t4 .t4-panel>.t4-secondary{height:44px;min-height:0;margin:0;padding:0 18px;
+  display:inline-flex;align-items:center;justify-content:center}
+#t4 .t4-kbrow .t4-kbwin-input{height:46px;margin:0}
+#t4 .t4-kbrow .t4-kbok{height:46px;min-height:46px}
+/* у поля в этом задании на низком экране высота 38 — кнопки должны совпасть */
+@media(max-height:560px){
+  #t4 .t4-panel>.t4-primary,
+  #t4 .t4-panel>.t4-secondary{height:38px;min-height:0;padding:0 14px;font-size:13px}
+}
+
+
+/* --- Задание 4: что вводит капитан и подсказки — на экране игрока ---- */
+#t4 .t4-watch-typed,#t4 .t4-watch-hint{
+  background:rgba(13,22,26,.88);border:1px solid rgba(190,245,245,.3);
+  border-radius:12px;padding:8px 14px;font-size:15px;line-height:1.35;
+  color:#fff;text-align:center;max-width:92vw;margin:0}
+#t4 .t4-watch-hint{color:#9fd8d8;font-size:14px}
+
+
+/* --- Задание 5 «Голос аномалии»: поле и кнопка одной высоты ---------- */
+#t5 .t5-watch-typed,#t5 .t5-watch-hint{
+  background:rgba(13,22,26,.88);border:1px solid rgba(190,245,245,.3);
+  border-radius:12px;padding:8px 14px;font-size:15px;line-height:1.35;
+  color:#fff;text-align:center;max-width:92vw;margin:8px auto 0}
+#t5 .t5-watch-hint{color:#9fd8d8;font-size:14px}
+#t5 .t5-panel{align-items:center}
+#t5 .t5-panel input{margin:0;height:46px}
+#t5 .t5-panel .t5-primary{height:46px;min-height:46px;display:inline-flex;align-items:center;justify-content:center}
+#t5 .t5-kbrow .t5-kbwin-input{height:46px;margin:0}
+#t5 .t5-kbrow .t5-kbok{height:46px;min-height:46px}
+@media(max-height:560px){
+  #t5 .t5-panel input,#t5 .t5-panel .t5-primary{height:40px;min-height:40px}
+}
+
+/* --- Задание 6 «Танец Лума»: ввод слова и кнопка одной высоты --------- */
+#t6 .t6-watch-typed,#t6 .t6-watch-hint{
+  background:rgba(13,22,26,.88);border:1px solid rgba(190,245,245,.3);
+  border-radius:12px;padding:8px 14px;font-size:15px;line-height:1.35;
+  color:#fff;text-align:center;max-width:92vw;margin:8px auto 0}
+#t6 .t6-watch-hint{color:#9fd8d8;font-size:14px}
+#t6 .t6-word-row{align-items:center}
+#t6 .t6-word-row input{margin:0;height:46px}
+#t6 .t6-word-row .t6-primary{height:46px;min-height:46px;display:inline-flex;align-items:center;justify-content:center}
+#t6 .t6-kbrow .t6-kbwin-input{height:46px;margin:0}
+#t6 .t6-kbrow .t6-kbok{height:46px;min-height:46px}
+@media(max-height:560px){
+  #t6 .t6-word-row input,#t6 .t6-word-row .t6-primary{height:40px;min-height:40px}
+}
+
+/* ---------- Задание 8: запись с камер вписывается целиком ---------- */
+/* Только здесь видео с чёрными полосами по краям; в остальных заданиях — на весь экран. */
+html body #t8 .t8-video,html body #t8 .t8-replayvid{object-fit:contain!important;background:#000!important}
+/* ---------- Задание 8: что ввёл капитан — видят игроки ---------- */
+#t8 .t8-draft{margin:10px 0 0;font-size:clamp(18px,3vh,26px);letter-spacing:.3em;
+  font-weight:700;color:var(--q-accent);text-align:center}
+
+
+/* ---------- Импульс команды ---------- */
+/* Плашка видна только пока задание играется и в бою. На первом экране задания
+   («Запустить инструкцию») и на экране завершения её нет: там есть строка итога.
+   Справа сверху на всех экранах стоит QR-код команды, поэтому плашка встаёт левее него.
+   Формат — квадрат: сверху слово «Импульс», под ним число. */
+#impulse-plaque{position:fixed;z-index:60;
+  top:calc(6px + env(safe-area-inset-top));right:calc(72px + env(safe-area-inset-right));
+  display:none;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  min-width:56px;padding:5px 9px;border-radius:12px;
+  background:rgba(13,22,26,.88);border:1px solid rgba(190,245,245,.35);
+  box-shadow:0 4px 14px rgba(0,0,0,.35);pointer-events:none;
+  font-family:QuestSans,Arial,sans-serif;line-height:1.05}
+#impulse-plaque .imp-label{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:#9fd8d8}
+#impulse-plaque .imp-value{font-size:18px;font-weight:800;color:#30e5dc;letter-spacing:.02em}
+/* надпись о штрафе висит под плашкой и не сдвигает её */
+#impulse-plaque .imp-delta{display:none;position:absolute;right:0;top:100%;margin-top:5px;
+  white-space:nowrap;padding:2px 7px;border-radius:8px;background:rgba(24,12,8,.94);
+  border:1px solid rgba(255,159,107,.5);font-style:normal;font-size:11px;font-weight:700;color:#ff9f6b}
+#impulse-plaque .imp-delta.show{display:inline-block}
+/* Кристальный шифр: QR стоит по центру вверху — плашка рядом с ним, слева */
+body[data-screen="task02"] #impulse-plaque:not(.in-row){right:auto;left:calc(50% + 32px)}
+/* В бою и в задании 7 плашка стоит в общем ряду показателей */
+#impulse-plaque.in-row{position:relative;top:auto;right:auto;left:auto;box-shadow:none;
+  background:rgba(15,32,37,.82);padding:4px 8px}
+#t7-hud #impulse-plaque.in-row{margin:0}
+/* В бою плашка того же вида и размера, что «Счёт игрока» */
+.battle-hud #impulse-plaque.hud-panel{display:flex;flex-direction:column;align-items:center;
+  padding:6px 12px;border-radius:10px;background:rgba(15,32,37,.95);border:1px solid rgba(190,245,245,.35)}
+.battle-hud #impulse-plaque .imp-label{font-size:15px;line-height:1.15;letter-spacing:0;text-transform:none;color:#fff}
+.battle-hud #impulse-plaque .imp-value{font-size:24px;line-height:1.15;margin-top:2px}
+@media(max-height:550px),(max-width:740px){
+  .battle-hud #impulse-plaque .imp-label{font-size:12px}
+  .battle-hud #impulse-plaque .imp-value{font-size:20px}
+}
+@media(max-height:560px){
+  #impulse-plaque{padding:3px 7px;min-width:48px}
+  #impulse-plaque .imp-label{font-size:8px}
+  #impulse-plaque .imp-value{font-size:15px}
+}
+/* итог импульса на экране завершения задания: одна строка в рамке,
+   последней строкой перед кнопкой перехода к следующему заданию */
+.imp-result-card{display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  height:46px;                       /* одна высота на всех экранах */
+  margin:14px auto;padding:0 20px;border:1px solid rgba(48,229,220,.6);border-radius:12px;
+  background:rgba(11,30,34,.9);box-shadow:0 0 18px rgba(48,229,220,.18);
+  white-space:nowrap;max-width:94vw;box-sizing:border-box}
+.imp-result-card .imp-rc-label{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#9fd8d8;line-height:1.1}
+.imp-result-card .imp-rc-dash{font-style:normal;color:#9fd8d8;font-size:15px;line-height:1.1}
+.imp-result-card .imp-rc-value{font-size:26px;font-weight:800;line-height:1.1;color:#30e5dc}
+/* химеры: компактная плашка в две строки — подпись, под ней число */
+.imp-result-card.imp-stack{display:inline-flex;flex-direction:column;align-items:flex-start;
+  justify-content:center;gap:1px;height:auto;min-height:0;margin:6px 0 0;padding:5px 12px;border-radius:10px}
+.imp-result-card.imp-stack .imp-rc-label{font-size:10px;letter-spacing:.12em}
+.imp-result-card.imp-stack .imp-rc-dash{display:none}
+.imp-result-card.imp-stack .imp-rc-value{font-size:20px}
+@media(max-height:560px){
+  .imp-result-card{height:40px;padding:0 14px;gap:6px;margin-top:10px}
+  .imp-result-card .imp-rc-label{font-size:11px}
+  .imp-result-card .imp-rc-value{font-size:21px}
+  .imp-result-card.imp-stack{height:auto;padding:4px 10px}
+  .imp-result-card.imp-stack .imp-rc-label{font-size:9px}
+  .imp-result-card.imp-stack .imp-rc-value{font-size:17px}
+}
+/* недоступная кнопка должна быть видна как недоступная: в шифре «Открыть дверь»
+   раньше выглядела рабочей, хотя ждала цифры */
+#t2 .t2-btn:disabled{opacity:.45;filter:saturate(.4);cursor:default}
+/* задание 9: QR-код стоит в правом верхнем углу, поэтому зона «касайтесь в такт»
+   начинается ниже — чтобы нажатия не попадали в QR */
+#t9 .t9-zone{top:calc(86px + env(safe-area-inset-top))}
+/* ошибка подсказки в шифре — с подложкой, как остальные надписи квеста */
+#t2 .t2-hint.err{color:#ffb0a6;background:rgba(24,10,8,.86);border:1px solid rgba(255,138,128,.45);
+  border-radius:10px;padding:6px 12px;box-sizing:border-box}
+#t2 .t2-hint.ok{color:#30e5dc;background:rgba(8,26,26,.86);border:1px solid rgba(48,229,220,.4);
+  border-radius:10px;padding:6px 12px;box-sizing:border-box}
+
+/* Задание 7: рамка над кнопкой «Войти в лабораторию» (кнопка лежит поверх кадра) */
+.imp-fixed-t7{position:fixed;left:50%;transform:translateX(-50%);
+  top:calc(115px + env(safe-area-inset-top));bottom:auto;z-index:900;margin:0;display:none;
+  height:46px;box-sizing:border-box;align-items:center}
+/* на экране задания 7 кнопка «Войти в лабораторию» стоит под рамкой, а не внизу экрана */
+body.t7-fin .t7-lab-btn{top:calc(175px + env(safe-area-inset-top));bottom:auto}
+/* на маленьких экранах высоты хватает: табличка 64–101, рамка 118–164, кнопка 178–230 */
+
+/* рамка импульса и кнопка перехода — одним столбиком: одинаковая высота,
+   ровный отступ 14 px и никаких наездов друг на друга */
+.imp-btn-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.imp-btn-wrap > .imp-result-card{margin:0!important;height:46px}
+.imp-btn-wrap > button{margin:0!important;height:46px!important;min-height:0!important;padding-top:0;padding-bottom:0;
+  display:inline-flex;align-items:center;justify-content:center}
+@media(max-height:560px){
+  .imp-btn-wrap{gap:12px}
+  .imp-btn-wrap > .imp-result-card{height:40px}
+  .imp-btn-wrap > button{height:40px!important}
+}
