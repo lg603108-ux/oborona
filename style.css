@@ -162,18 +162,18 @@ button{font-family:inherit;font-size:clamp(16px,4.4vw,19px);border-radius:14px;c
 .hit-table td:last-child,.hit-table th:last-child{text-align:right;color:var(--accent);font-weight:700}
 
 /* Бой */
-#battle{padding:0;justify-content:flex-start;overflow:hidden}
+#battle{padding:0;justify-content:flex-start;overflow:hidden;background:#13262b}
+/* Фон берём как в квесте: клип без затемнения, ровно как в задании «Оборона». */
 #street{
   position:absolute;inset:0;width:100%;height:100%;z-index:0;
   object-fit:cover;
-  filter:brightness(.72) saturate(.95) contrast(1.02);
-}
-/* мягкая тень сверху и снизу: HUD и твари не теряются на светлом фоне */
-#battle::after{
-  content:'';position:absolute;inset:0;pointer-events:none;z-index:1;
-  background:linear-gradient(180deg,rgba(4,10,12,.55) 0%,rgba(4,10,12,0) 22%,rgba(4,10,12,0) 62%,rgba(4,10,12,.45) 100%);
 }
 #field{position:absolute;inset:0;width:100%;height:100%;touch-action:none;z-index:2}
+.defense-line{
+  position:absolute;bottom:5%;left:7%;right:7%;height:1px;z-index:3;
+  background:linear-gradient(90deg,transparent,#30e5dc,transparent);
+  pointer-events:none;
+}
 
 .hud{
   position:absolute;
@@ -183,10 +183,10 @@ button{font-family:inherit;font-size:clamp(16px,4.4vw,19px);border-radius:14px;c
   z-index:3;
 }
 .hud-panel{
-  background:rgba(9,22,25,.62);
+  background:rgba(15,32,37,.95);
   border:1px solid var(--border);
-  border-radius:12px;
-  padding:5px 12px;
+  border-radius:14px;
+  padding:5px 14px;
   display:flex;flex-direction:column;align-items:center;
   min-width:74px;
 }
