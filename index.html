@@ -12,13 +12,16 @@
 <main id="app">
 
   <section class="screen active" id="home">
-    <div class="glass card home-card">
+    <div class="home-wrap">
       <p class="kicker">АНОМАЛИЯ</p>
       <h1 class="title">ОБОРОНА</h1>
-      <p class="note">Отбивай тварей, пока не кончится время.</p>
-      <button id="play" class="primary" type="button">Играть</button>
-      <button id="howto" class="secondary" type="button">Как играть</button>
-      <p class="best">Лучший счёт: <strong id="best">0</strong></p>
+      <p class="tagline">Отбивай тварей, пока не кончится время</p>
+      <button id="play" class="primary big" type="button">ИГРАТЬ</button>
+      <div class="home-foot">
+        <button id="howto" class="ghost" type="button">Как играть</button>
+        <span class="dot">·</span>
+        <span class="best">Лучший счёт <strong id="best">0</strong></span>
+      </div>
     </div>
     <footer class="quest" id="quest-home"></footer>
   </section>
@@ -69,6 +72,14 @@
       <h2 class="title small">Оборона на паузе</h2>
       <button id="resume" class="primary" type="button">Продолжить →</button>
       <button id="quit" class="secondary" type="button">Завершить оборону</button>
+    </div>
+  </div>
+
+  <div id="rotate">
+    <div class="rotate-inner">
+      <div class="rotate-icon">⟳</div>
+      <h2>Поверните телефон</h2>
+      <p>Игра идёт в горизонтальном режиме</p>
     </div>
   </div>
 

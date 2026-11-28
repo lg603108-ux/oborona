@@ -57,7 +57,49 @@ body{
   margin:auto;
 }
 
-.home-card{align-items:center;text-align:center}
+.home-wrap{
+  position:relative;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:6px;text-align:center;margin:auto;
+  padding:8px 20px;
+}
+.home-wrap::before{
+  content:'';position:absolute;left:50%;top:50%;width:min(70vh,620px);height:min(70vh,620px);
+  transform:translate(-50%,-50%);
+  background:radial-gradient(circle,rgba(48,229,220,.18) 0%,rgba(48,229,220,.06) 38%,transparent 66%);
+  pointer-events:none;z-index:0;
+}
+.home-wrap>*{position:relative;z-index:1}
+
+.tagline{
+  margin:2px 0 20px;
+  color:var(--muted);
+  font-size:clamp(13px,2.4vh,17px);
+  letter-spacing:.01em;
+}
+
+.primary.big{
+  width:min(300px,72vw);
+  padding:17px 26px;
+  font-size:clamp(18px,3.2vh,22px);
+  letter-spacing:.14em;
+  border-radius:16px;
+}
+
+.home-foot{
+  margin-top:16px;
+  display:flex;align-items:center;gap:10px;
+  font-size:clamp(12px,2vh,14px);color:#7fb6b6;
+}
+.ghost{
+  background:none;border:0;padding:0;
+  color:var(--accent);
+  font-size:inherit;font-weight:700;
+  border-bottom:1px solid rgba(48,229,220,.35);
+  border-radius:0;
+}
+.ghost:active{opacity:.7}
+.dot{opacity:.45}
 
 .kicker{
   margin:0;font-weight:700;letter-spacing:.32em;font-size:13px;
@@ -122,17 +164,23 @@ button{font-family:inherit;font-size:clamp(16px,4.4vw,19px);border-radius:14px;c
 /* Бой */
 #battle{padding:0;justify-content:flex-start;overflow:hidden}
 #street{
-  position:absolute;inset:0;width:100%;height:100%;
+  position:absolute;inset:0;width:100%;height:100%;z-index:0;
   object-fit:cover;
-  filter:brightness(.36) saturate(.7);
+  filter:brightness(.72) saturate(.95) contrast(1.02);
 }
-#field{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+/* мягкая тень сверху и снизу: HUD и твари не теряются на светлом фоне */
+#battle::after{
+  content:'';position:absolute;inset:0;pointer-events:none;z-index:1;
+  background:linear-gradient(180deg,rgba(4,10,12,.55) 0%,rgba(4,10,12,0) 22%,rgba(4,10,12,0) 62%,rgba(4,10,12,.45) 100%);
+}
+#field{position:absolute;inset:0;width:100%;height:100%;touch-action:none;z-index:2}
 
 .hud{
   position:absolute;
   top:calc(8px + env(safe-area-inset-top));left:8px;right:8px;
   display:flex;align-items:center;gap:8px;
   pointer-events:none;
+  z-index:3;
 }
 .hud-panel{
   background:rgba(9,22,25,.62);
@@ -216,14 +264,36 @@ button{font-family:inherit;font-size:clamp(16px,4.4vw,19px);border-radius:14px;c
 /* Горизонтальный телефон: карточка поменьше, чтобы всё влезло по высоте */
 @media (orientation:landscape) and (max-height:520px){
   .card{width:min(720px,100%);padding:14px 18px;gap:7px}
-  .title{font-size:clamp(26px,6vh,40px)}
+  .title{font-size:clamp(26px,9vh,42px)}
   .title.small{font-size:clamp(19px,5vh,26px);margin-bottom:4px}
   .primary,.secondary{padding:10px 16px;font-size:16px}
+  .primary.big{padding:13px 24px;font-size:18px}
+  .tagline{margin-bottom:14px}
   .hit-table{font-size:13px}
   .hit-table th,.hit-table td{padding:4px 6px}
   .quest{font-size:11.5px;padding-top:6px}
   .note{font-size:12.5px}
 }
+
+/* Игра горизонтальная: в вертикальном положении показываем просьбу повернуть */
+#rotate{display:none}
+@media (orientation:portrait){
+  #rotate{
+    position:fixed;inset:0;z-index:120;
+    display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(120% 90% at 50% 0%,#173037 0%,#0d1518 60%,#080f11 100%);
+    text-align:center;padding:24px;
+  }
+  .rotate-inner{display:flex;flex-direction:column;align-items:center;gap:10px}
+  .rotate-icon{
+    font-size:44px;color:var(--accent);line-height:1;
+    animation:turn 1.8s ease-in-out infinite;
+    text-shadow:0 0 24px rgba(48,229,220,.6);
+  }
+  .rotate-inner h2{margin:0;font-size:22px;letter-spacing:.04em}
+  .rotate-inner p{margin:0;color:var(--muted);font-size:14px}
+}
+@keyframes turn{0%,100%{transform:rotate(0)}50%{transform:rotate(90deg)}}
 
 /* Планшет и шире */
 @media (min-width:820px){

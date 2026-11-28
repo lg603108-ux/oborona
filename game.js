@@ -184,6 +184,11 @@ function resize() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 
+// Размер твари считаем от высоты кадра. От ширины он на горизонтальном телефоне
+// выходил мелким и приплюснутым: широкий экран давал большую «ширину», а высоты не хватало.
+function fieldSize() { return Math.max(110, Math.min(width * .17, height * .34)); }
+function bossSize() { return Math.min(height * .72, width * .30); }
+
 function positionMonster(key, x, y, size) {
   const v = videos[key];
   if (!v || v.readyState < 2) return;
@@ -204,13 +209,14 @@ function motherCanHit() {
 function spawn(type, origin = null) {
   const child = !!origin;
   const ground = type === 'spider';
-  const lane = .76 + Math.random() * .13;
+  // Нижнюю дорожку держим выше края: крупная тварь иначе обрезается снизу.
+  const lane = .70 + Math.random() * .07;
   game.monsters.push({
     type,
     hp: TYPES[type].hp,
     maxHp: TYPES[type].hp,
     x: origin ? origin.x : .43 + Math.random() * .14,
-    y: origin ? origin.y : (ground ? lane : .43 + Math.random() * .15),
+    y: origin ? origin.y : (ground ? lane : .40 + Math.random() * .12),
     angle: ground ? (Math.random() < .5 ? 0 : Math.PI) : (.25 + Math.random() * .5) * Math.PI,
     age: 0,
     phase: Math.random() * 6,
@@ -298,7 +304,7 @@ function tick(now) {
   if (game.elapsed >= game.duration) { finish(); return; }
 
   const wave = waveAt(game.elapsed, game.duration);
-  const size = Math.max(90, width * .14);
+  const size = fieldSize();
 
   // появление волн
   game.spawn += dt;
@@ -321,7 +327,7 @@ function tick(now) {
       game.boss = { video: videos.mother, lastTime: 0, hitThisCycle: false, spawnClock: 0 };
       videos.mother.currentTime = .12;
     }
-    positionMonster('mother', width * .5, height * .43, Math.min(height * .65, width * .28));
+    positionMonster('mother', width * .5, height * .43, bossSize());
   }
 
   for (const m of game.monsters) {
@@ -360,7 +366,7 @@ function tick(now) {
         boss.spawnClock = 0;
         const types = ['spider', 'sphere', 'octopus', 'eye'];
         const type = types[Math.floor(Math.random() * types.length)];
-        const s = Math.min(height * .65, width * .28);
+        const s = bossSize();
         spawn(type, { x: .5 + (Math.random() - .5) * .04, y: .43 + s * .23 / height });
       }
     } else {
@@ -396,7 +402,7 @@ canvas.addEventListener('pointerdown', e => {
   e.preventDefault();
   const r = canvas.getBoundingClientRect();
   const x = e.clientX - r.left, y = e.clientY - r.top;
-  const size = Math.max(90, width * .14);
+  const size = fieldSize();
   let points = 0;
   let hitMonster = false;
 
@@ -416,7 +422,7 @@ canvas.addEventListener('pointerdown', e => {
   }
 
   if (!hitMonster && game.mother && motherCanHit()
-      && Math.hypot(x - width * .5, y - height * .43) < Math.min(height * .65, width * .28) * .35) {
+      && Math.hypot(x - width * .5, y - height * .43) < bossSize() * .35) {
     game.boss.hitThisCycle = true;
     points = MOTHER_SCORE;
     game.stuns++;
@@ -472,6 +478,17 @@ function finish() {
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && game && !game.paused) pause();
 });
+
+// Телефон повернули в вертикаль — ставим бой на паузу (игра горизонтальная).
+function onOrientationChange() {
+  setTimeout(() => {
+    if (!game) return;
+    resize();
+    if (innerHeight > innerWidth && !game.paused) pause();
+  }, 250);
+}
+window.addEventListener('orientationchange', onOrientationChange);
+window.addEventListener('resize', onOrientationChange);
 
 // ===== Экраны и кнопки =====
 function questBlock(id, text, linkText) {
